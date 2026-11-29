@@ -7,12 +7,14 @@ import { Link } from 'react-router-dom';
 // (the app's business colour), `outline-ink` for the theme-aware navy
 // sections (navy outline in light, white in dark), `white` for fixed-dark
 // backgrounds and `outline` for the light panels.
-type Tone = 'gradient' | 'brinjal' | 'green' | 'white' | 'outline-ink' | 'outline';
+type Tone = 'gradient' | 'brinjal' | 'orange' | 'green' | 'white' | 'outline-ink' | 'outline';
 
 const TONES: Record<Tone, string> = {
   gradient:
     'bg-gradient-to-r from-lp-brinjal via-[#8B5CF6] to-lp-orange text-white shadow-[0_10px_30px_-10px_rgba(99,102,241,0.7)] hover:brightness-110',
   brinjal: 'bg-lp-brinjal text-white shadow-[0_10px_30px_-12px_rgba(79,70,229,0.8)] hover:bg-[#5B52F0]',
+  // Saffron fill (the brand gradient's warm end) — hero "Find Business".
+  orange: 'bg-lp-orange text-white shadow-[0_10px_30px_-12px_rgba(249,115,22,0.75)] hover:bg-[#EA6A0C]',
   green: 'bg-lp-green text-white hover:bg-lp-green-dark',
   white: 'bg-white text-lp-black hover:bg-white/90',
   'outline-ink': 'border border-lp-fg/40 text-lp-fg hover:border-lp-fg hover:bg-lp-fg/[0.06]',

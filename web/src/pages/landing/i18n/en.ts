@@ -10,6 +10,7 @@ export const en = {
       trustSafety: 'Trust & Safety',
     },
     login: 'Log in',
+    createCampaign: 'Create Campaign',
     toggleMenuAriaLabel: 'Toggle menu',
     languageLabel: 'Language',
     appearanceLabel: 'Appearance',
@@ -21,6 +22,31 @@ export const en = {
     getStartedModalCta: 'Create an account',
     getStartedModalLoginPrompt: 'Already have an account?',
     getStartedModalLogin: 'Log in',
+  },
+
+  // "Create Campaign" pill in LandingNav → CreateCampaignModal.
+  createCampaignModal: {
+    // Rendered as `title` + gradient-bold `titleAccent` (landing headline style).
+    title: 'Post unlimited campaigns',
+    titleAccent: 'for free.',
+    subtitle: 'Pick the format that fits what you want to promote.',
+    types: [
+      {
+        title: 'Paid Campaigns',
+        description: 'Hire creators for paid promotion. Set your budget and deliverables, review proposals, and pay securely through Kolab — creators are paid when you approve the work.',
+      },
+      {
+        title: 'Open Events',
+        description: 'Invite creators to your opening, launch or event in exchange for an experience, product or exposure — no cash budget needed.',
+      },
+      {
+        title: 'Competitions',
+        description: 'Run a content contest. Creators submit entries, you choose the winners and award the prizes.',
+      },
+    ],
+    joinLine: 'Join Kolab now and promote your business.',
+    cta: 'Create an Account now',
+    close: 'Close',
   },
 
   hero: {

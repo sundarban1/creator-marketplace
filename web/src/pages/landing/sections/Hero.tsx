@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
 import { BadgeCheck, Search } from 'lucide-react';
 import { fadeUp, stagger } from '../lib/motion';
@@ -8,6 +8,8 @@ import { useLandingLanguage } from '../context/LanguageContext';
 import { TextReveal } from '../components/TextReveal';
 import { PhoneShowcase } from '../components/PhoneShowcase';
 import { pillCtaClass } from '../components/PillCta';
+import { CreateCampaignModal } from '../components/CreateCampaignModal';
+import { useLandingSession } from '../hooks/useLandingSession';
 import { useLenisScroll } from '../hooks/useLenis';
 import { selectLiveTab, type LiveTab } from './LiveOnKolab';
 import { useCountUp } from '../hooks/useCountUp';
@@ -50,6 +52,11 @@ export function Hero({
   const phoneRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
+  // "Create Campaign" pill: signed-out → explainer modal; signed-in business →
+  // straight to the create form; creators don't see it.
+  const sessionRole = useLandingSession();
+  const [campaignModalOpen, setCampaignModalOpen] = useState(false);
+  const closeCampaignModal = useCallback(() => setCampaignModalOpen(false), []);
   const popularSearches = usePopularSearches(lang, d.hero.popularSearches);
 
   // Only show a numeric social-proof count once the live total is genuinely
@@ -205,13 +212,24 @@ export function Hero({
           </motion.div>
 
           <motion.div variants={fadeUp} className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            {sessionRole === 'BUSINESS' && (
+              <Link to="/business/events/create" className={pillCtaClass('brinjal', 'lg')}>
+                {d.nav.createCampaign}
+              </Link>
+            )}
+            {!sessionRole && (
+              <button type="button" onClick={() => setCampaignModalOpen(true)} className={pillCtaClass('brinjal', 'lg')}>
+                {d.nav.createCampaign}
+              </button>
+            )}
             <button type="button" onClick={() => goToLive('opportunities')} className={pillCtaClass('gradient', 'lg')}>
               {d.hero.ctaCreator}
             </button>
-            <button type="button" onClick={() => goToLive('businesses')} className={pillCtaClass('outline-ink', 'lg')}>
+            <button type="button" onClick={() => goToLive('businesses')} className={pillCtaClass('orange', 'lg')}>
               {d.hero.ctaFindBusiness}
             </button>
           </motion.div>
+          <CreateCampaignModal open={campaignModalOpen} onClose={closeCampaignModal} />
 
           <motion.div variants={fadeUp} className="mt-8 flex items-center gap-3">
             <div className="flex -space-x-3">

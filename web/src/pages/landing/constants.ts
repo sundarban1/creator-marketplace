@@ -41,6 +41,8 @@ export const NAV_LINKS: {
   { key: 'forBusinesses', id: SECTION_IDS.businessStory },
   { key: 'howItWorks', id: SECTION_IDS.security },
   { key: 'events', to: '/community/events' },
-  { key: 'about', to: '/about' },
+  // Hidden from the top bar 2026-11-29 (owner request). /about stays live,
+  // indexed and linked from LandingFooter.
+  // { key: 'about', to: '/about' },
   { key: 'trustSafety', to: '/trust-and-safety' },
 ];

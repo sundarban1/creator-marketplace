@@ -16,7 +16,7 @@ const UGC_FORMATS = {
 const COPY = {
   en: {
     seo: {
-      title: 'UGC Creators in Nepal | Hire UGC Content Creators',
+      title: 'Find UGC Creators in Nepal | Hire UGC Content Creators',
       description: 'Hire UGC creators in Nepal on Kolab. Get authentic, ad-ready reviews, unboxings, and testimonials from verified creators for your brand — no large following required.',
     },
     breadcrumbName: 'UGC Creators',
@@ -91,7 +91,7 @@ const COPY = {
   },
   ne: {
     seo: {
-      title: 'UGC Creators in Nepal | Hire UGC Content Creators',
+      title: 'Find UGC Creators in Nepal | Hire UGC Content Creators',
       description: 'Hire UGC creators in Nepal on Kolab. Get authentic, ad-ready reviews, unboxings, and testimonials from verified creators for your brand — no large following required.',
     },
     breadcrumbName: 'UGC क्रिएटरहरू',

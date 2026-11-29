@@ -18,8 +18,8 @@ const YOUTUBE_CATEGORIES_NE = ['प्रविधि', 'शिक्षा', '�
 const COPY = {
   en: {
     seo: {
-      title: 'YouTube Creators in Nepal | Hire YouTube Influencers',
-      description: 'Discover YouTube creators in Nepal on Kolab. Connect with verified YouTubers for paid campaigns, product reviews, and brand collaborations.',
+      title: 'Find YouTube Creators & YouTubers in Nepal',
+      description: 'Find YouTube creators and YouTubers in Nepal on Kolab for paid campaigns, product reviews and brand collaborations.',
     },
     breadcrumbName: 'YouTube Creators',
     eyebrow: 'YouTube Creators',
@@ -99,8 +99,8 @@ const COPY = {
   },
   ne: {
     seo: {
-      title: 'YouTube Creators in Nepal | Hire YouTube Influencers',
-      description: 'Discover YouTube creators in Nepal on Kolab. Connect with verified YouTubers for paid campaigns, product reviews, and brand collaborations.',
+      title: 'Find YouTube Creators & YouTubers in Nepal',
+      description: 'Find YouTube creators and YouTubers in Nepal on Kolab for paid campaigns, product reviews and brand collaborations.',
     },
     breadcrumbName: 'YouTube क्रिएटरहरू',
     eyebrow: 'YouTube क्रिएटरहरू',

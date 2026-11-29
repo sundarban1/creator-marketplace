@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { api, type PublicCreatorLite } from '../../../lib/api';
 import { isCreatorIndexable, cityFromLocation } from '../../../lib/seo/indexability';
+import { absoluteUrl } from '../../../lib/seo/config';
 import { useLandingLanguage } from '../context/LanguageContext';
 import { fadeUp, stagger, VP } from '../lib/motion';
 import type { CreatorFilter } from '../../../lib/seo/creatorFilters';
@@ -92,6 +93,26 @@ export function FeaturedCreators({ filter, label, searchQuery }: {
           ))}
         </div>
       ) : (
+        <>
+        {/* Invisible ItemList of exactly the profiles shown below — tells search
+            engines this page lists these creators (matches visible content). */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'ItemList',
+              name: d.contentPage.creatorsOnKolab.replace('{label}', label),
+              numberOfItems: creators.length,
+              itemListElement: creators.map((c, i) => ({
+                '@type': 'ListItem',
+                position: i + 1,
+                name: c.fullName ?? c.username,
+                url: absoluteUrl(`/creators/${encodeURIComponent(c.username!)}`),
+              })),
+            }).replace(/</g, '\\u003c'),
+          }}
+        />
         <motion.ul variants={fadeUp} className="mt-5 grid gap-4 sm:grid-cols-2">
           {creators.map((c) => {
             const name = c.fullName ?? c.username ?? 'Creator';
@@ -137,6 +158,7 @@ export function FeaturedCreators({ filter, label, searchQuery }: {
             );
           })}
         </motion.ul>
+        </>
       )}
 
       <motion.div variants={fadeUp} className="mt-5">

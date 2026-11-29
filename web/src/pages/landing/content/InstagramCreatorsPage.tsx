@@ -18,8 +18,8 @@ const INSTAGRAM_CATEGORIES_NE = ['फेसन', 'ब्युटी', 'ट्�
 const COPY = {
   en: {
     seo: {
-      title: 'Instagram Creators & Influencers in Nepal',
-      description: 'Find and hire Instagram creators and influencers in Nepal on Kolab. Browse verified profiles by category and collaborate on paid campaigns.',
+      title: 'Find Instagram Influencers & Creators in Nepal',
+      description: 'Find Instagram influencers and creators in Nepal on Kolab. Browse Nepali Instagram creator profiles by category and collaborate on paid campaigns.',
     },
     breadcrumbName: 'Instagram Creators',
     eyebrow: 'Instagram Creators',
@@ -99,8 +99,8 @@ const COPY = {
   },
   ne: {
     seo: {
-      title: 'Instagram Creators & Influencers in Nepal',
-      description: 'Find and hire Instagram creators and influencers in Nepal on Kolab. Browse verified profiles by category and collaborate on paid campaigns.',
+      title: 'Find Instagram Influencers & Creators in Nepal',
+      description: 'Find Instagram influencers and creators in Nepal on Kolab. Browse Nepali Instagram creator profiles by category and collaborate on paid campaigns.',
     },
     breadcrumbName: 'Instagram क्रिएटरहरू',
     eyebrow: 'Instagram क्रिएटरहरू',

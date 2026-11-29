@@ -12,7 +12,7 @@ const WHAT_THEY_BRING_ICONS = [MapPin, Newspaper, Users, MessageSquare];
 const COPY = {
   en: {
     seo: {
-      title: 'Facebook Creators in Nepal | Hire Facebook Influencers',
+      title: 'Find Facebook Influencers & Creators in Nepal',
       description: 'Find Facebook creators and page owners in Nepal on Kolab. Connect with verified Facebook influencers for paid campaigns and collaborations.',
     },
     breadcrumbName: 'Facebook Creators',
@@ -88,7 +88,7 @@ const COPY = {
   },
   ne: {
     seo: {
-      title: 'Facebook Creators in Nepal | Hire Facebook Influencers',
+      title: 'Find Facebook Influencers & Creators in Nepal',
       description: 'Find Facebook creators and page owners in Nepal on Kolab. Connect with verified Facebook influencers for paid campaigns and collaborations.',
     },
     breadcrumbName: 'Facebook क्रिएटरहरू',

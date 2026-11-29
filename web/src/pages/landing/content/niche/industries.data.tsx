@@ -18,7 +18,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
     keywords: ['food influencers Nepal', 'restaurant influencers Nepal', 'food creators Nepal', 'hire food influencer Nepal'],
     label: { en: 'food influencers', ne: 'खाना इन्फ्लुएन्सरहरू' },
     en: {
-      seoTitle: 'Food Influencers in Nepal | Hire Food & Restaurant Creators',
+      seoTitle: 'Food Influencers in Nepal | Find Food & Restaurant Creators',
       seoDescription: "Find and hire food influencers in Nepal on Kolab — creators covering momo reviews, cafe culture, Newari cuisine, and restaurant promotions in Kathmandu, Pokhara, and beyond.",
       breadcrumbName: 'Food Influencers',
       eyebrow: 'Food Influencers Nepal',
@@ -43,7 +43,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with food creators across Nepal.',
     },
     ne: {
-      seoTitle: 'Food Influencers in Nepal | Hire Food & Restaurant Creators',
+      seoTitle: 'Food Influencers in Nepal | Find Food & Restaurant Creators',
       seoDescription: "Find and hire food influencers in Nepal on Kolab — creators covering momo reviews, cafe culture, Newari cuisine, and restaurant promotions in Kathmandu, Pokhara, and beyond.",
       breadcrumbName: 'खाना इन्फ्लुएन्सरहरू',
       eyebrow: 'नेपालका खाना इन्फ्लुएन्सरहरू',
@@ -74,7 +74,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
     keywords: ['travel influencers Nepal', 'tourism influencers Nepal', 'travel creators Nepal', 'hire travel influencer Nepal'],
     label: { en: 'travel influencers', ne: 'ट्राभल इन्फ्लुएन्सरहरू' },
     en: {
-      seoTitle: 'Travel Influencers in Nepal | Hire Travel & Tourism Creators',
+      seoTitle: 'Travel Influencers in Nepal | Find Travel & Tourism Creators',
       seoDescription: 'Hire travel influencers in Nepal on Kolab — creators covering trekking, homestays, Pokhara, Chitwan, and tourism content for hotels, travel agencies, and destinations.',
       breadcrumbName: 'Travel Influencers',
       eyebrow: 'Travel Influencers Nepal',
@@ -99,7 +99,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with travel creators across Nepal.',
     },
     ne: {
-      seoTitle: 'Travel Influencers in Nepal | Hire Travel & Tourism Creators',
+      seoTitle: 'Travel Influencers in Nepal | Find Travel & Tourism Creators',
       seoDescription: 'Hire travel influencers in Nepal on Kolab — creators covering trekking, homestays, Pokhara, Chitwan, and tourism content for hotels, travel agencies, and destinations.',
       breadcrumbName: 'ट्राभल इन्फ्लुएन्सरहरू',
       eyebrow: 'नेपालका ट्राभल इन्फ्लुएन्सरहरू',
@@ -130,7 +130,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
     keywords: ['fashion influencers Nepal', 'fashion creators Nepal', 'style influencers Nepal', 'hire fashion influencer Nepal'],
     label: { en: 'fashion influencers', ne: 'फेसन इन्फ्लुएन्सरहरू' },
     en: {
-      seoTitle: 'Fashion Influencers in Nepal | Hire Fashion & Style Creators',
+      seoTitle: 'Fashion Influencers in Nepal | Find Fashion & Style Creators',
       seoDescription: 'Hire fashion influencers in Nepal on Kolab — creators covering style, boutique fashion, Dashain-Tihar collections, and outfit content for clothing brands.',
       breadcrumbName: 'Fashion Influencers',
       eyebrow: 'Fashion Influencers Nepal',
@@ -152,7 +152,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with fashion creators across Nepal.',
     },
     ne: {
-      seoTitle: 'Fashion Influencers in Nepal | Hire Fashion & Style Creators',
+      seoTitle: 'Fashion Influencers in Nepal | Find Fashion & Style Creators',
       seoDescription: 'Hire fashion influencers in Nepal on Kolab — creators covering style, boutique fashion, Dashain-Tihar collections, and outfit content for clothing brands.',
       breadcrumbName: 'फेसन इन्फ्लुएन्सरहरू',
       eyebrow: 'नेपालका फेसन इन्फ्लुएन्सरहरू',
@@ -180,7 +180,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
     keywords: ['beauty influencers Nepal', 'beauty creators Nepal', 'makeup influencers Nepal', 'skincare influencers Nepal'],
     label: { en: 'beauty influencers', ne: 'ब्युटी इन्फ्लुएन्सरहरू' },
     en: {
-      seoTitle: 'Beauty Influencers in Nepal | Hire Skincare & Makeup Creators',
+      seoTitle: 'Beauty Influencers in Nepal | Find Skincare & Makeup Creators',
       seoDescription: 'Hire beauty influencers in Nepal on Kolab — creators covering skincare routines, makeup tutorials, and salon or cosmetic brand reviews.',
       breadcrumbName: 'Beauty Influencers',
       eyebrow: 'Beauty Influencers Nepal',
@@ -202,7 +202,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with beauty creators across Nepal.',
     },
     ne: {
-      seoTitle: 'Beauty Influencers in Nepal | Hire Skincare & Makeup Creators',
+      seoTitle: 'Beauty Influencers in Nepal | Find Skincare & Makeup Creators',
       seoDescription: 'Hire beauty influencers in Nepal on Kolab — creators covering skincare routines, makeup tutorials, and salon or cosmetic brand reviews.',
       breadcrumbName: 'ब्युटी इन्फ्लुएन्सरहरू',
       eyebrow: 'नेपालका ब्युटी इन्फ्लुएन्सरहरू',
@@ -230,7 +230,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
     keywords: ['fitness influencers Nepal', 'fitness creators Nepal', 'gym influencers Nepal', 'yoga influencers Nepal'],
     label: { en: 'fitness influencers', ne: 'फिटनेस इन्फ्लुएन्सरहरू' },
     en: {
-      seoTitle: 'Fitness Influencers in Nepal | Hire Gym & Wellness Creators',
+      seoTitle: 'Fitness Influencers in Nepal | Find Gym & Wellness Creators',
       seoDescription: 'Hire fitness influencers in Nepal on Kolab — creators covering gym content, home workouts, yoga, and nutrition for fitness brands and gyms.',
       breadcrumbName: 'Fitness Influencers',
       eyebrow: 'Fitness Influencers Nepal',
@@ -252,7 +252,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with fitness creators across Nepal.',
     },
     ne: {
-      seoTitle: 'Fitness Influencers in Nepal | Hire Gym & Wellness Creators',
+      seoTitle: 'Fitness Influencers in Nepal | Find Gym & Wellness Creators',
       seoDescription: 'Hire fitness influencers in Nepal on Kolab — creators covering gym content, home workouts, yoga, and nutrition for fitness brands and gyms.',
       breadcrumbName: 'फिटनेस इन्फ्लुएन्सरहरू',
       eyebrow: 'नेपालका फिटनेस इन्फ्लुएन्सरहरू',
@@ -280,7 +280,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
     keywords: ['tech influencers Nepal', 'technology influencers Nepal', 'tech creators Nepal', 'gadget reviewers Nepal'],
     label: { en: 'tech influencers', ne: 'टेक इन्फ्लुएन्सरहरू' },
     en: {
-      seoTitle: 'Tech Influencers in Nepal | Hire Technology & Gadget Creators',
+      seoTitle: 'Tech Influencers in Nepal | Find Technology & Gadget Creators',
       seoDescription: 'Hire tech influencers in Nepal on Kolab — creators covering gadget reviews, app content, and technology news for tech brands and startups.',
       breadcrumbName: 'Tech Influencers',
       eyebrow: 'Tech Influencers Nepal',
@@ -302,7 +302,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with tech creators across Nepal.',
     },
     ne: {
-      seoTitle: 'Tech Influencers in Nepal | Hire Technology & Gadget Creators',
+      seoTitle: 'Tech Influencers in Nepal | Find Technology & Gadget Creators',
       seoDescription: 'Hire tech influencers in Nepal on Kolab — creators covering gadget reviews, app content, and technology news for tech brands and startups.',
       breadcrumbName: 'टेक इन्फ्लुएन्सरहरू',
       eyebrow: 'नेपालका टेक इन्फ्लुएन्सरहरू',
@@ -330,7 +330,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
     keywords: ['finance influencers Nepal', 'finfluencer Nepal', 'money creators Nepal', 'investing influencers Nepal'],
     label: { en: 'finance influencers', ne: 'फाइनान्स इन्फ्लुएन्सरहरू' },
     en: {
-      seoTitle: 'Finance Influencers in Nepal | Hire Finfluencers & Money Creators',
+      seoTitle: 'Finance Influencers in Nepal | Find Finfluencers & Money Creators',
       seoDescription: 'Hire finance influencers in Nepal on Kolab — creators covering personal finance, digital payments, and investing content for fintech and finance brands.',
       breadcrumbName: 'Finance Influencers',
       eyebrow: 'Finance Influencers Nepal',
@@ -352,7 +352,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with finance creators across Nepal.',
     },
     ne: {
-      seoTitle: 'Finance Influencers in Nepal | Hire Finfluencers & Money Creators',
+      seoTitle: 'Finance Influencers in Nepal | Find Finfluencers & Money Creators',
       seoDescription: 'Hire finance influencers in Nepal on Kolab — creators covering personal finance, digital payments, and investing content for fintech and finance brands.',
       breadcrumbName: 'फाइनान्स इन्फ्लुएन्सरहरू',
       eyebrow: 'नेपालका फाइनान्स इन्फ्लुएन्सरहरू',
@@ -380,7 +380,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
     keywords: ['education influencers Nepal', 'education creators Nepal', 'study abroad influencers Nepal', 'exam prep influencers Nepal'],
     label: { en: 'education influencers', ne: 'शिक्षा इन्फ्लुएन्सरहरू' },
     en: {
-      seoTitle: 'Education Influencers in Nepal | Hire Study & Exam Prep Creators',
+      seoTitle: 'Education Influencers in Nepal | Find Study & Exam Prep Creators',
       seoDescription: 'Hire education influencers in Nepal on Kolab — creators covering SEE and +2 exam prep, study tips, and study-abroad content for schools and consultancies.',
       breadcrumbName: 'Education Influencers',
       eyebrow: 'Education Influencers Nepal',
@@ -402,7 +402,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with education creators across Nepal.',
     },
     ne: {
-      seoTitle: 'Education Influencers in Nepal | Hire Study & Exam Prep Creators',
+      seoTitle: 'Education Influencers in Nepal | Find Study & Exam Prep Creators',
       seoDescription: 'Hire education influencers in Nepal on Kolab — creators covering SEE and +2 exam prep, study tips, and study-abroad content for schools and consultancies.',
       breadcrumbName: 'शिक्षा इन्फ्लुएन्सरहरू',
       eyebrow: 'नेपालका शिक्षा इन्फ्लुएन्सरहरू',
@@ -430,7 +430,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
     keywords: ['gaming influencers Nepal', 'gaming creators Nepal', 'esports influencers Nepal', 'streamers Nepal'],
     label: { en: 'gaming influencers', ne: 'गेमिङ इन्फ्लुएन्सरहरू' },
     en: {
-      seoTitle: 'Gaming Influencers in Nepal | Hire Esports & Mobile Gaming Creators',
+      seoTitle: 'Gaming Influencers in Nepal | Find Esports & Mobile Gaming Creators',
       seoDescription: 'Hire gaming influencers in Nepal on Kolab — creators covering mobile esports, game streaming, and gaming-gear reviews for gaming and tech brands.',
       breadcrumbName: 'Gaming Influencers',
       eyebrow: 'Gaming Influencers Nepal',
@@ -452,7 +452,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with gaming creators across Nepal.',
     },
     ne: {
-      seoTitle: 'Gaming Influencers in Nepal | Hire Esports & Mobile Gaming Creators',
+      seoTitle: 'Gaming Influencers in Nepal | Find Esports & Mobile Gaming Creators',
       seoDescription: 'Hire gaming influencers in Nepal on Kolab — creators covering mobile esports, game streaming, and gaming-gear reviews for gaming and tech brands.',
       breadcrumbName: 'गेमिङ इन्फ्लुएन्सरहरू',
       eyebrow: 'नेपालका गेमिङ इन्फ्लुएन्सरहरू',
@@ -480,7 +480,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
     keywords: ['automobile influencers Nepal', 'auto influencers Nepal', 'bike review creators Nepal', 'car influencers Nepal'],
     label: { en: 'automobile influencers', ne: 'अटोमोबाइल इन्फ्लुएन्सरहरू' },
     en: {
-      seoTitle: 'Automobile Influencers in Nepal | Hire Car & Bike Review Creators',
+      seoTitle: 'Automobile Influencers in Nepal | Find Car & Bike Review Creators',
       seoDescription: 'Hire automobile influencers in Nepal on Kolab — creators covering bike and car reviews, test rides, and auto-brand content.',
       breadcrumbName: 'Automobile Influencers',
       eyebrow: 'Automobile Influencers Nepal',
@@ -502,7 +502,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with automobile creators across Nepal.',
     },
     ne: {
-      seoTitle: 'Automobile Influencers in Nepal | Hire Car & Bike Review Creators',
+      seoTitle: 'Automobile Influencers in Nepal | Find Car & Bike Review Creators',
       seoDescription: 'Hire automobile influencers in Nepal on Kolab — creators covering bike and car reviews, test rides, and auto-brand content.',
       breadcrumbName: 'अटोमोबाइल इन्फ्लुएन्सरहरू',
       eyebrow: 'नेपालका अटोमोबाइल इन्फ्लुएन्सरहरू',
@@ -530,7 +530,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
     keywords: ['hotel influencers Nepal', 'hospitality influencers Nepal', 'hotel creators Nepal', 'resort influencers Nepal'],
     label: { en: 'hotel influencers', ne: 'होटल इन्फ्लुएन्सरहरू' },
     en: {
-      seoTitle: 'Hotel Influencers in Nepal | Hire Hospitality & Stay Creators',
+      seoTitle: 'Hotel Influencers in Nepal | Find Hospitality & Stay Creators',
       seoDescription: 'Hire hotel influencers in Nepal on Kolab — creators covering hotel and resort stays, hospitality reviews, and destination content.',
       breadcrumbName: 'Hotel Influencers',
       eyebrow: 'Hotel Influencers Nepal',
@@ -552,7 +552,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with hospitality creators across Nepal.',
     },
     ne: {
-      seoTitle: 'Hotel Influencers in Nepal | Hire Hospitality & Stay Creators',
+      seoTitle: 'Hotel Influencers in Nepal | Find Hospitality & Stay Creators',
       seoDescription: 'Hire hotel influencers in Nepal on Kolab — creators covering hotel and resort stays, hospitality reviews, and destination content.',
       breadcrumbName: 'होटल इन्फ्लुएन्सरहरू',
       eyebrow: 'नेपालका होटल इन्फ्लुएन्सरहरू',
@@ -580,7 +580,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
     keywords: ['restaurant influencers Nepal', 'restaurant creators Nepal', 'cafe influencers Nepal', 'dining influencers Nepal'],
     label: { en: 'restaurant influencers', ne: 'रेस्टुरेन्ट इन्फ्लुएन्सरहरू' },
     en: {
-      seoTitle: 'Restaurant Influencers in Nepal | Hire Cafe & Dining Creators',
+      seoTitle: 'Restaurant Influencers in Nepal | Find Cafe & Dining Creators',
       seoDescription: 'Hire restaurant influencers in Nepal on Kolab — creators covering restaurant reviews, cafe visits, and menu launches for dining brands.',
       breadcrumbName: 'Restaurant Influencers',
       eyebrow: 'Restaurant Influencers Nepal',
@@ -602,7 +602,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with restaurant creators across Nepal.',
     },
     ne: {
-      seoTitle: 'Restaurant Influencers in Nepal | Hire Cafe & Dining Creators',
+      seoTitle: 'Restaurant Influencers in Nepal | Find Cafe & Dining Creators',
       seoDescription: 'Hire restaurant influencers in Nepal on Kolab — creators covering restaurant reviews, cafe visits, and menu launches for dining brands.',
       breadcrumbName: 'रेस्टुरेन्ट इन्फ्लुएन्सरहरू',
       eyebrow: 'नेपालका रेस्टुरेन्ट इन्फ्लुएन्सरहरू',
@@ -630,7 +630,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
     keywords: ['healthcare influencers Nepal', 'health influencers Nepal', 'wellness creators Nepal', 'health creators Nepal'],
     label: { en: 'healthcare influencers', ne: 'स्वास्थ्य इन्फ्लुएन्सरहरू' },
     en: {
-      seoTitle: 'Healthcare Influencers in Nepal | Hire Wellness & Health Creators',
+      seoTitle: 'Healthcare Influencers in Nepal | Find Wellness & Health Creators',
       seoDescription: 'Hire healthcare influencers in Nepal on Kolab — creators covering wellness, mental health awareness, and clinic or health-brand content.',
       breadcrumbName: 'Healthcare Influencers',
       eyebrow: 'Healthcare Influencers Nepal',
@@ -652,7 +652,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with wellness creators across Nepal.',
     },
     ne: {
-      seoTitle: 'Healthcare Influencers in Nepal | Hire Wellness & Health Creators',
+      seoTitle: 'Healthcare Influencers in Nepal | Find Wellness & Health Creators',
       seoDescription: 'Hire healthcare influencers in Nepal on Kolab — creators covering wellness, mental health awareness, and clinic or health-brand content.',
       breadcrumbName: 'स्वास्थ्य इन्फ्लुएन्सरहरू',
       eyebrow: 'नेपालका स्वास्थ्य इन्फ्लुएन्सरहरू',
@@ -680,7 +680,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
     keywords: ['real estate influencers Nepal', 'property influencers Nepal', 'real estate creators Nepal', 'property content creators Nepal'],
     label: { en: 'real estate influencers', ne: 'घरजग्गा इन्फ्लुएन्सरहरू' },
     en: {
-      seoTitle: 'Real Estate Influencers in Nepal | Hire Property Content Creators',
+      seoTitle: 'Real Estate Influencers in Nepal | Find Property Content Creators',
       seoDescription: 'Hire real estate influencers in Nepal on Kolab — creators covering property tours, apartment reviews, and real-estate content in Kathmandu Valley and beyond.',
       breadcrumbName: 'Real Estate Influencers',
       eyebrow: 'Real Estate Influencers Nepal',
@@ -702,7 +702,7 @@ export const INDUSTRY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with real estate creators across Nepal.',
     },
     ne: {
-      seoTitle: 'Real Estate Influencers in Nepal | Hire Property Content Creators',
+      seoTitle: 'Real Estate Influencers in Nepal | Find Property Content Creators',
       seoDescription: 'Hire real estate influencers in Nepal on Kolab — creators covering property tours, apartment reviews, and real-estate content in Kathmandu Valley and beyond.',
       breadcrumbName: 'घरजग्गा इन्फ्लुएन्सरहरू',
       eyebrow: 'नेपालका घरजग्गा इन्फ्लुएन्सरहरू',

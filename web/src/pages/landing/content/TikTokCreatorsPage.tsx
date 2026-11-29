@@ -18,8 +18,8 @@ const TIKTOK_CATEGORIES_NE = ['मनोरञ्जन', 'संगीत', '�
 const COPY = {
   en: {
     seo: {
-      title: 'TikTok Creators in Nepal | Hire TikTok Influencers',
-      description: 'Discover and hire TikTok creators in Nepal on Kolab. Connect with verified TikTok influencers for paid campaigns and brand collaborations.',
+      title: 'Find TikTok Creators & Influencers in Nepal',
+      description: 'Find TikTok creators and influencers in Nepal on Kolab. Discover Nepali TikTok creators for paid campaigns, product promotion and brand collaborations.',
     },
     breadcrumbName: 'TikTok Creators',
     eyebrow: 'TikTok Creators',
@@ -99,8 +99,8 @@ const COPY = {
   },
   ne: {
     seo: {
-      title: 'TikTok Creators in Nepal | Hire TikTok Influencers',
-      description: 'Discover and hire TikTok creators in Nepal on Kolab. Connect with verified TikTok influencers for paid campaigns and brand collaborations.',
+      title: 'Find TikTok Creators & Influencers in Nepal',
+      description: 'Find TikTok creators and influencers in Nepal on Kolab. Discover Nepali TikTok creators for paid campaigns, product promotion and brand collaborations.',
     },
     breadcrumbName: 'TikTok क्रिएटरहरू',
     eyebrow: 'TikTok क्रिएटरहरू',

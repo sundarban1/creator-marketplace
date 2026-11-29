@@ -13,8 +13,8 @@ const BUILT_FOR_ACCENTS = ['violet', 'orange'] as const;
 const COPY = {
   en: {
     seo: {
-      title: 'Creator Marketplace Nepal | Connect Brands & Content Creators',
-      description: "Kolab is Nepal's creator marketplace — where brands find verified TikTok, Instagram, YouTube and Facebook creators for paid campaigns and collaborations.",
+      title: 'Find Content Creators in Nepal | Creator Marketplace',
+      description: "Find content creators in Nepal on Kolab, Nepal's creator marketplace. Discover Nepali TikTok, Instagram, YouTube and Facebook creators for paid campaigns and brand collaborations.",
       schemaTitle: 'Creator Marketplace Nepal | Kolab',
       schemaDescription: "Nepal's creator marketplace connecting brands and content creators.",
     },
@@ -98,8 +98,8 @@ const COPY = {
   },
   ne: {
     seo: {
-      title: 'Creator Marketplace Nepal | Connect Brands & Content Creators',
-      description: "Kolab is Nepal's creator marketplace — where brands find verified TikTok, Instagram, YouTube and Facebook creators for paid campaigns and collaborations.",
+      title: 'Find Content Creators in Nepal | Creator Marketplace',
+      description: "Find content creators in Nepal on Kolab, Nepal's creator marketplace. Discover Nepali TikTok, Instagram, YouTube and Facebook creators for paid campaigns and brand collaborations.",
       schemaTitle: 'Creator Marketplace Nepal | Kolab',
       schemaDescription: "Nepal's creator marketplace connecting brands and content creators.",
     },

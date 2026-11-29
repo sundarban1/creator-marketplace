@@ -90,6 +90,21 @@ Console (Performance → Queries) before re-prioritising.
 | `/creators/:handle` | The creator's own name | "<name> content creator" |
 | `/blog/*` (Phase 4) | Informational / Roman-Nepali queries | content creator kasari banne, how much do influencers earn in Nepal |
 
+### Find-intent targeting (2026-11-29, metadata only — no visible UI changes)
+
+| Search | Primary page | Search title |
+|---|---|---|
+| find influencers in Nepal | `/influencers` | Find Influencers in Nepal \| Nepali Influencers & Creators |
+| find content creators in Nepal | `/creator-marketplace-nepal` | Find Content Creators in Nepal \| Creator Marketplace |
+| hire content creators in Nepal | `/brands` | Hire Content Creators in Nepal \| Influencer Marketing |
+| find influencers / content creators in <city> | `/influencers-<city>` (9) | Find Influencers & Content Creators in <City> |
+| <niche> influencers in Nepal | `/<niche>-influencers-nepal` (14) | <Niche> Influencers in Nepal \| Find <Niche> Creators |
+| find TikTok / Instagram / YouTube / Facebook creators in Nepal | platform pages | Find <Platform> Creators/Influencers in Nepal |
+
+Plus an invisible `ItemList` JSON-LD of the exact creators listed on each FeaturedCreators page,
+and llms.txt wording aligned to the same phrases. Homepage title/H1 intentionally untouched
+(owner). Each phrase has one primary page to avoid pages competing with each other.
+
 ## 4. Indexing rules (as implemented)
 
 - **Index:** homepage, all static SEO pages, community events, public creator profiles that

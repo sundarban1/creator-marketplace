@@ -12,7 +12,7 @@ export const CITY_PAGES: NicheConfig[] = [
     keywords: ['influencers Kathmandu', 'content creators Kathmandu', 'Kathmandu influencer marketing', 'hire influencer Kathmandu'],
     label: { en: 'Kathmandu creators', ne: 'काठमाडौं क्रिएटरहरू' },
     en: {
-      seoTitle: 'Influencers in Kathmandu | Hire Kathmandu Content Creators',
+      seoTitle: 'Find Influencers & Content Creators in Kathmandu',
       seoDescription: "Find and hire influencers and content creators in Kathmandu on Kolab — Nepal's capital and its largest creator community, across every platform and niche.",
       breadcrumbName: 'Kathmandu Influencers',
       eyebrow: 'Influencers in Kathmandu',
@@ -37,7 +37,7 @@ export const CITY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with Kathmandu creators.',
     },
     ne: {
-      seoTitle: 'Influencers in Kathmandu | Hire Kathmandu Content Creators',
+      seoTitle: 'Find Influencers & Content Creators in Kathmandu',
       seoDescription: "Find and hire influencers and content creators in Kathmandu on Kolab — Nepal's capital and its largest creator community, across every platform and niche.",
       breadcrumbName: 'काठमाडौं इन्फ्लुएन्सरहरू',
       eyebrow: 'काठमाडौंका इन्फ्लुएन्सरहरू',
@@ -68,7 +68,7 @@ export const CITY_PAGES: NicheConfig[] = [
     keywords: ['influencers Pokhara', 'content creators Pokhara', 'Pokhara influencer marketing', 'hire influencer Pokhara'],
     label: { en: 'Pokhara creators', ne: 'पोखरा क्रिएटरहरू' },
     en: {
-      seoTitle: 'Influencers in Pokhara | Hire Pokhara Content Creators',
+      seoTitle: 'Find Influencers & Content Creators in Pokhara',
       seoDescription: 'Find and hire influencers and content creators in Pokhara on Kolab — Nepal\'s tourism hub, strong for travel, hospitality, and lifestyle content.',
       breadcrumbName: 'Pokhara Influencers',
       eyebrow: 'Influencers in Pokhara',
@@ -93,7 +93,7 @@ export const CITY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with Pokhara creators.',
     },
     ne: {
-      seoTitle: 'Influencers in Pokhara | Hire Pokhara Content Creators',
+      seoTitle: 'Find Influencers & Content Creators in Pokhara',
       seoDescription: 'Find and hire influencers and content creators in Pokhara on Kolab — Nepal\'s tourism hub, strong for travel, hospitality, and lifestyle content.',
       breadcrumbName: 'पोखरा इन्फ्लुएन्सरहरू',
       eyebrow: 'पोखराका इन्फ्लुएन्सरहरू',
@@ -124,7 +124,7 @@ export const CITY_PAGES: NicheConfig[] = [
     keywords: ['influencers Lalitpur', 'content creators Lalitpur', 'Patan influencers', 'hire influencer Lalitpur'],
     label: { en: 'Lalitpur creators', ne: 'ललितपुर क्रिएटरहरू' },
     en: {
-      seoTitle: 'Influencers in Lalitpur | Hire Lalitpur (Patan) Content Creators',
+      seoTitle: 'Find Influencers & Content Creators in Lalitpur',
       seoDescription: 'Find and hire influencers and content creators in Lalitpur (Patan) on Kolab — strong for arts, design, and Newari culture content in the Kathmandu Valley.',
       breadcrumbName: 'Lalitpur Influencers',
       eyebrow: 'Influencers in Lalitpur',
@@ -146,7 +146,7 @@ export const CITY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with Lalitpur creators.',
     },
     ne: {
-      seoTitle: 'Influencers in Lalitpur | Hire Lalitpur (Patan) Content Creators',
+      seoTitle: 'Find Influencers & Content Creators in Lalitpur',
       seoDescription: 'Find and hire influencers and content creators in Lalitpur (Patan) on Kolab — strong for arts, design, and Newari culture content in the Kathmandu Valley.',
       breadcrumbName: 'ललितपुर इन्फ्लुएन्सरहरू',
       eyebrow: 'ललितपुरका इन्फ्लुएन्सरहरू',
@@ -174,7 +174,7 @@ export const CITY_PAGES: NicheConfig[] = [
     keywords: ['influencers Bhaktapur', 'content creators Bhaktapur', 'Bhaktapur influencer marketing', 'hire influencer Bhaktapur'],
     label: { en: 'Bhaktapur creators', ne: 'भक्तपुर क्रिएटरहरू' },
     en: {
-      seoTitle: 'Influencers in Bhaktapur | Hire Bhaktapur Content Creators',
+      seoTitle: 'Find Influencers & Content Creators in Bhaktapur',
       seoDescription: 'Find and hire influencers and content creators in Bhaktapur on Kolab — a UNESCO heritage city strong for culture, craft, and tourism content.',
       breadcrumbName: 'Bhaktapur Influencers',
       eyebrow: 'Influencers in Bhaktapur',
@@ -196,7 +196,7 @@ export const CITY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with Bhaktapur creators.',
     },
     ne: {
-      seoTitle: 'Influencers in Bhaktapur | Hire Bhaktapur Content Creators',
+      seoTitle: 'Find Influencers & Content Creators in Bhaktapur',
       seoDescription: 'Find and hire influencers and content creators in Bhaktapur on Kolab — a UNESCO heritage city strong for culture, craft, and tourism content.',
       breadcrumbName: 'भक्तपुर इन्फ्लुएन्सरहरू',
       eyebrow: 'भक्तपुरका इन्फ्लुएन्सरहरू',
@@ -224,7 +224,7 @@ export const CITY_PAGES: NicheConfig[] = [
     keywords: ['influencers Chitwan', 'content creators Chitwan', 'Chitwan influencer marketing', 'hire influencer Chitwan'],
     label: { en: 'Chitwan creators', ne: 'चितवन क्रिएटरहरू' },
     en: {
-      seoTitle: 'Influencers in Chitwan | Hire Chitwan Content Creators',
+      seoTitle: 'Find Influencers & Content Creators in Chitwan',
       seoDescription: 'Find and hire influencers and content creators in Chitwan on Kolab — strong for wildlife tourism, jungle safari, and nature content.',
       breadcrumbName: 'Chitwan Influencers',
       eyebrow: 'Influencers in Chitwan',
@@ -246,7 +246,7 @@ export const CITY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with Chitwan creators.',
     },
     ne: {
-      seoTitle: 'Influencers in Chitwan | Hire Chitwan Content Creators',
+      seoTitle: 'Find Influencers & Content Creators in Chitwan',
       seoDescription: 'Find and hire influencers and content creators in Chitwan on Kolab — strong for wildlife tourism, jungle safari, and nature content.',
       breadcrumbName: 'चितवन इन्फ्लुएन्सरहरू',
       eyebrow: 'चितवनका इन्फ्लुएन्सरहरू',
@@ -274,7 +274,7 @@ export const CITY_PAGES: NicheConfig[] = [
     keywords: ['influencers Butwal', 'content creators Butwal', 'Butwal influencer marketing', 'hire influencer Butwal'],
     label: { en: 'Butwal creators', ne: 'बुटवल क्रिएटरहरू' },
     en: {
-      seoTitle: 'Influencers in Butwal | Hire Butwal Content Creators',
+      seoTitle: 'Find Influencers & Content Creators in Butwal',
       seoDescription: 'Find and hire influencers and content creators in Butwal on Kolab — a growing commercial hub in Nepal\'s Terai region.',
       breadcrumbName: 'Butwal Influencers',
       eyebrow: 'Influencers in Butwal',
@@ -296,7 +296,7 @@ export const CITY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with Butwal creators.',
     },
     ne: {
-      seoTitle: 'Influencers in Butwal | Hire Butwal Content Creators',
+      seoTitle: 'Find Influencers & Content Creators in Butwal',
       seoDescription: 'Find and hire influencers and content creators in Butwal on Kolab — a growing commercial hub in Nepal\'s Terai region.',
       breadcrumbName: 'बुटवल इन्फ्लुएन्सरहरू',
       eyebrow: 'बुटवलका इन्फ्लुएन्सरहरू',
@@ -324,7 +324,7 @@ export const CITY_PAGES: NicheConfig[] = [
     keywords: ['influencers Biratnagar', 'content creators Biratnagar', 'Biratnagar influencer marketing', 'hire influencer Biratnagar'],
     label: { en: 'Biratnagar creators', ne: 'विराटनगर क्रिएटरहरू' },
     en: {
-      seoTitle: 'Influencers in Biratnagar | Hire Biratnagar Content Creators',
+      seoTitle: 'Find Influencers & Content Creators in Biratnagar',
       seoDescription: 'Find and hire influencers and content creators in Biratnagar on Kolab — eastern Nepal\'s largest commercial and industrial hub.',
       breadcrumbName: 'Biratnagar Influencers',
       eyebrow: 'Influencers in Biratnagar',
@@ -346,7 +346,7 @@ export const CITY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with Biratnagar creators.',
     },
     ne: {
-      seoTitle: 'Influencers in Biratnagar | Hire Biratnagar Content Creators',
+      seoTitle: 'Find Influencers & Content Creators in Biratnagar',
       seoDescription: 'Find and hire influencers and content creators in Biratnagar on Kolab — eastern Nepal\'s largest commercial and industrial hub.',
       breadcrumbName: 'विराटनगर इन्फ्लुएन्सरहरू',
       eyebrow: 'विराटनगरका इन्फ्लुएन्सरहरू',
@@ -374,7 +374,7 @@ export const CITY_PAGES: NicheConfig[] = [
     keywords: ['influencers Dharan', 'content creators Dharan', 'Dharan influencer marketing', 'hire influencer Dharan'],
     label: { en: 'Dharan creators', ne: 'धरान क्रिएटरहरू' },
     en: {
-      seoTitle: 'Influencers in Dharan | Hire Dharan Content Creators',
+      seoTitle: 'Find Influencers & Content Creators in Dharan',
       seoDescription: 'Find and hire influencers and content creators in Dharan on Kolab — a fast-growing eastern hill city with an active youth creator scene.',
       breadcrumbName: 'Dharan Influencers',
       eyebrow: 'Influencers in Dharan',
@@ -396,7 +396,7 @@ export const CITY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with Dharan creators.',
     },
     ne: {
-      seoTitle: 'Influencers in Dharan | Hire Dharan Content Creators',
+      seoTitle: 'Find Influencers & Content Creators in Dharan',
       seoDescription: 'Find and hire influencers and content creators in Dharan on Kolab — a fast-growing eastern hill city with an active youth creator scene.',
       breadcrumbName: 'धरान इन्फ्लुएन्सरहरू',
       eyebrow: 'धरानका इन्फ्लुएन्सरहरू',
@@ -427,7 +427,7 @@ export const CITY_PAGES: NicheConfig[] = [
     keywords: ['influencers Itahari', 'content creators Itahari', 'Itahari influencer marketing', 'hire influencer Itahari'],
     label: { en: 'Itahari creators', ne: 'इटहरी क्रिएटरहरू' },
     en: {
-      seoTitle: 'Influencers in Itahari | Hire Itahari Content Creators',
+      seoTitle: 'Find Influencers & Content Creators in Itahari',
       seoDescription: 'Find and hire influencers and content creators in Itahari on Kolab — fashion, events, food, beauty and fitness creators at the crossroads of eastern Nepal.',
       breadcrumbName: 'Itahari Influencers',
       eyebrow: 'Influencers in Itahari',
@@ -452,7 +452,7 @@ export const CITY_PAGES: NicheConfig[] = [
       ctaSub: 'Download Kolab to connect with Itahari creators.',
     },
     ne: {
-      seoTitle: 'Influencers in Itahari | Hire Itahari Content Creators',
+      seoTitle: 'Find Influencers & Content Creators in Itahari',
       seoDescription: 'Find and hire influencers and content creators in Itahari on Kolab — fashion, events, food, beauty and fitness creators at the crossroads of eastern Nepal.',
       breadcrumbName: 'इटहरी इन्फ्लुएन्सरहरू',
       eyebrow: 'इटहरीका इन्फ्लुएन्सरहरू',

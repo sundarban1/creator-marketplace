@@ -22,8 +22,8 @@ const CATEGORIES_NE = [
 const COPY = {
   en: {
     seo: {
-      title: 'Influencers in Nepal | Discover Verified Creators',
-      description: 'Kolab connects Nepali brands with verified influencers across TikTok, Instagram, YouTube, and Facebook. Discover creators and collaborate on paid campaigns.',
+      title: 'Find Influencers in Nepal | Nepali Influencers & Creators',
+      description: 'Find influencers in Nepal on Kolab. Browse Nepali influencers and social media creators on TikTok, Instagram, YouTube and Facebook, and collaborate on paid campaigns.',
     },
     breadcrumbName: 'Influencers',
     eyebrow: 'Influencers in Nepal',
@@ -98,8 +98,8 @@ const COPY = {
   },
   ne: {
     seo: {
-      title: 'Influencers in Nepal | Discover Verified Creators',
-      description: 'Kolab connects Nepali brands with verified influencers across TikTok, Instagram, YouTube, and Facebook. Discover creators and collaborate on paid campaigns.',
+      title: 'Find Influencers in Nepal | Nepali Influencers & Creators',
+      description: 'Find influencers in Nepal on Kolab. Browse Nepali influencers and social media creators on TikTok, Instagram, YouTube and Facebook, and collaborate on paid campaigns.',
     },
     breadcrumbName: 'इन्फ्लुएन्सरहरू',
     eyebrow: 'नेपालमा इन्फ्लुएन्सरहरू',
