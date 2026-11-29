@@ -11,9 +11,9 @@ const WHY_JOIN_ICONS = [Compass, Send, ShieldCheck, Wallet];
 const COPY = {
   en: {
     seo: {
-      title: 'Content Creator Jobs in Nepal | Join as a Creator',
-      description: 'Join Kolab as a content creator in Nepal. Build your profile, get discovered by brands, and apply to paid campaigns on Instagram, TikTok, YouTube, and Facebook.',
-      schemaTitle: 'Content Creator Jobs in Nepal | Kolab',
+      title: 'Find Paid Collaborations & Creator Opportunities in Nepal | Kolab',
+      description: 'Join Kolab and discover brand collaborations, paid campaigns, and creative opportunities in Nepal. Connect with businesses and grow as a creator.',
+      schemaTitle: 'Find Paid Collaborations & Creator Opportunities in Nepal | Kolab',
       schemaDescription: 'Join Kolab as a content creator in Nepal.',
     },
     breadcrumbName: 'Content Creators',
@@ -86,9 +86,9 @@ const COPY = {
   },
   ne: {
     seo: {
-      title: 'Content Creator Jobs in Nepal | Join as a Creator',
-      description: 'Join Kolab as a content creator in Nepal. Build your profile, get discovered by brands, and apply to paid campaigns on Instagram, TikTok, YouTube, and Facebook.',
-      schemaTitle: 'Content Creator Jobs in Nepal | Kolab',
+      title: 'Find Paid Collaborations & Creator Opportunities in Nepal | Kolab',
+      description: 'Join Kolab and discover brand collaborations, paid campaigns, and creative opportunities in Nepal. Connect with businesses and grow as a creator.',
+      schemaTitle: 'Find Paid Collaborations & Creator Opportunities in Nepal | Kolab',
       schemaDescription: 'Join Kolab as a content creator in Nepal.',
     },
     breadcrumbName: 'कन्टेन्ट क्रिएटरहरू',

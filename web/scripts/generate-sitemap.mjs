@@ -18,7 +18,7 @@
 // Runs after `vite build` (see package.json's `build` script) so it can
 // write straight into dist/, overwriting the copy Vite already copied from
 // public/sitemap.xml — no public/sitemap.xml source file needed anymore.
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_ENTITY_LIMIT, fetchIndexableEntities } from './lib/fetchEntities.mjs';
@@ -49,6 +49,7 @@ const PRIORITY = {
   '/support': 0.5,
   '/privacy': 0.3,
   '/terms': 0.3,
+  '/community-guidelines': 0.3,
   '/about': 0.5,
   '/trust-and-safety': 0.5,
 };
@@ -65,6 +66,28 @@ async function resolveApiOrigin() {
     // .env.production missing — fall through to the same default api.ts uses.
   }
   return 'http://localhost:3000';
+}
+
+async function prerenderedIndexableCreators() {
+  const dir = join(DIST, 'creators');
+  let names = [];
+  try {
+    names = await readdir(dir, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  const out = [];
+  for (const entry of names) {
+    if (!entry.isDirectory() || entry.name === 'search') continue;
+    try {
+      const html = await readFile(join(dir, entry.name, 'index.html'), 'utf8');
+      if (/<meta name="robots" content="noindex/.test(html)) continue;
+      out.push(`/creators/${entry.name}`);
+    } catch {
+      // no index.html in this folder — not a prerendered profile
+    }
+  }
+  return out.sort();
 }
 
 function xmlEscape(s) {
@@ -91,6 +114,20 @@ async function main() {
     // Same posture as prerender.mjs: a live-API hiccup shouldn't fail the
     // build, just ship a sitemap with the static pages only for this run.
     console.warn(`[sitemap] skipping dynamic entity URLs — API fetch failed: ${err instanceof Error ? err.message : err}`);
+  }
+
+  // Creators: every profile prerender.mjs actually snapshotted (the API
+  // batch above PLUS profiles linked from the SEO pages), minus any the page
+  // itself marked noindex (thin profiles). Keeps "in the sitemap" ==
+  // "has real HTML and wants indexing". Falls back to the API batch when
+  // run without a prerendered dist/.
+  const fromDisk = await prerenderedIndexableCreators();
+  if (fromDisk.length > 0) {
+    const seen = new Set(fromDisk);
+    entities.creators = [
+      ...entities.creators.filter((e) => seen.has(e.path)),
+      ...fromDisk.filter((p) => !entities.creators.some((e) => e.path === p)).map((path) => ({ path })),
+    ];
   }
 
   const staticEntries = STATIC_ROUTES.map((path) =>

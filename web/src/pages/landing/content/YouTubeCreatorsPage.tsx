@@ -1,5 +1,6 @@
 import { BookOpen, Compass, Handshake, MessageSquare, PlayCircle, ShieldCheck } from 'lucide-react';
 import { ContentPageLayout } from './ContentPageLayout';
+import { FeaturedCreators } from './FeaturedCreators';
 import { ContentSection, BenefitGrid, ContentList } from '../components/ContentBlocks';
 import { webPageSchema } from '../../../lib/seo/schema';
 import { LandingLanguageProvider, useLandingLanguage } from '../context/LanguageContext';
@@ -226,6 +227,9 @@ function YouTubeCreatorsPageInner() {
           <span>{t.sections.categories.note}</span>
         </p>
       </ContentSection>
+
+      {/* Real public creators (hidden below 3 — see FeaturedCreators). */}
+      <FeaturedCreators filter={{ platforms: ['youtube'] }} label={lang === 'ne' ? 'YouTube क्रिएटरहरू' : 'YouTube creators'} searchQuery="youtube creators" />
 
       <ContentSection heading={t.sections.howToHire.heading}>
         <ContentList items={t.sections.howToHire.items} />

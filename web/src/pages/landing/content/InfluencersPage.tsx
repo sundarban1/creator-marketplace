@@ -1,5 +1,6 @@
 import { BadgeCheck, Compass, Filter, Sparkles, Star } from 'lucide-react';
 import { ContentPageLayout } from './ContentPageLayout';
+import { FeaturedCreators } from './FeaturedCreators';
 import { ContentSection, BenefitGrid, ContentList } from '../components/ContentBlocks';
 import { organizationSchema, webPageSchema } from '../../../lib/seo/schema';
 import { LandingLanguageProvider, useLandingLanguage } from '../context/LanguageContext';
@@ -212,6 +213,9 @@ function InfluencersPageInner() {
           items={t.sections.discover.benefits.map((b, i) => ({ icon: DISCOVER_ICONS[i], title: b.title, desc: b.desc }))}
         />
       </ContentSection>
+
+      {/* Real public creators (hidden below 3 — see FeaturedCreators). */}
+      <FeaturedCreators filter={{}} label={lang === 'ne' ? 'नेपाली क्रिएटरहरू' : 'Nepali creators'} searchQuery="creators in Nepal" />
 
       <ContentSection heading={t.sections.twoWays.heading}>
         <p>{t.sections.twoWays.paragraph}</p>

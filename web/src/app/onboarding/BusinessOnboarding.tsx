@@ -8,6 +8,7 @@ import { useAsync } from '../lib/useAsync';
 import { useDebouncedValue } from '../lib/useDebouncedValue';
 import { updateBusinessProfile } from '../api/business';
 import { isEmailAvailable, completeOnboarding } from '../api/auth';
+import { track } from '../../lib/analytics';
 import { fetchCategories } from '../api/catalog';
 import { sortOtherLast } from '../lib/sortOtherLast';
 import { OnboardingShell, OnboardingSuccess } from './OnboardingShell';
@@ -201,6 +202,7 @@ export function BusinessOnboarding() {
 
   async function finish() {
     await completeOnboarding();
+    track('onboarding_complete', { role: 'business' });
     // Session's `name` was whatever the backend fell back to at signup (the
     // phone number, for phone accounts) — patch it in-memory now so the
     // shell's navbar shows the real business name straight away instead of

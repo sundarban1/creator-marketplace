@@ -1342,6 +1342,7 @@ export interface PublicCreatorLite {
   username: string | null;
   fullName: string | null;
   avatarUrl: string | null;
+  bio?: string | null;
   location: string | null;
   categories: string[];
   isVerified: boolean;
@@ -1849,6 +1850,18 @@ export const api = {
     creators: (limit = 12) =>
       request<{ creators: PublicCreatorLite[]; total: number }>(
         'GET', '/api/public/creators', undefined, { limit, sort: 'followers' },
+      ),
+    // Filtered public list for the SEO city/industry/platform pages
+    // (FeaturedCreators). Same endpoint; only public, active profiles.
+    creatorsFiltered: (filters: { location?: string; categories?: string[]; platforms?: string[]; limit?: number }) =>
+      request<{ creators: PublicCreatorLite[]; total: number }>(
+        'GET', '/api/public/creators', undefined, {
+          limit: filters.limit ?? 20,
+          sort: 'followers',
+          location: filters.location,
+          categories: filters.categories?.join(','),
+          platforms: filters.platforms?.join(','),
+        },
       ),
     businesses: (limit = 12) =>
       request<{ businesses: PublicBusinessLite[]; total: number }>(

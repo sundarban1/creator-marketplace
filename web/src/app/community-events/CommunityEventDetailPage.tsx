@@ -56,6 +56,8 @@ export function CommunityEventDetailPage() {
     const notFound = error instanceof ApiError ? error.status === 404 : true;
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+        {/* 200-status shell from server.mjs — noindex avoids a soft 404. */}
+        <SEO title={t('communityEvents.notFoundTitle')} description={t('communityEvents.notFoundBody')} path={`/community/events/${slug}`} noindex />
         <EmptyState
           variant={notFound ? 'not-found' : 'error'}
           title={t('communityEvents.notFoundTitle')}

@@ -1,5 +1,6 @@
 import { MapPin, MessageSquare, Newspaper, Users } from 'lucide-react';
 import { ContentPageLayout } from './ContentPageLayout';
+import { FeaturedCreators } from './FeaturedCreators';
 import { ContentSection, BenefitGrid, ContentList } from '../components/ContentBlocks';
 import { organizationSchema, webPageSchema } from '../../../lib/seo/schema';
 import { LandingLanguageProvider, useLandingLanguage } from '../context/LanguageContext';
@@ -202,6 +203,9 @@ function FacebookCreatorsPageInner() {
           items={t.sections.whatTheyBring.benefits.map((b, i) => ({ icon: WHAT_THEY_BRING_ICONS[i], title: b.title, desc: b.desc }))}
         />
       </ContentSection>
+
+      {/* Real public creators (hidden below 3 — see FeaturedCreators). */}
+      <FeaturedCreators filter={{ platforms: ['facebook'] }} label={lang === 'ne' ? 'Facebook क्रिएटरहरू' : 'Facebook creators'} searchQuery="facebook creators" />
 
       <ContentSection heading={t.sections.findingCreator.heading}>
         <p>{t.sections.findingCreator.paragraph}</p>

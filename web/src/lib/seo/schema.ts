@@ -8,10 +8,14 @@ export function organizationSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': `${SITE_URL}/#organization`,
     name: SITE_NAME,
+    legalName: 'Kolab Technologies Pvt. Ltd.',
     url: SITE_URL,
     logo: `${SITE_URL}/logo.png`,
-    description: "Nepal's creator marketplace connecting brands with verified content creators and influencers.",
+    email: 'info@kolab.com.np',
+    slogan: 'Create. Connect. Collaborate.',
+    description: "Nepal's creator collaboration platform connecting businesses with content creators and influencers for brand collaborations and paid campaigns.",
     areaServed: {
       '@type': 'Country',
       name: 'Nepal',
@@ -39,8 +43,10 @@ export function websiteSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${SITE_URL}/#website`,
     name: SITE_NAME,
     url: SITE_URL,
+    publisher: { '@id': `${SITE_URL}/#organization` },
     // Nepali is a client-side localStorage toggle on the same URL, not a
     // separate crawlable page — claiming ['en', 'ne'] here overclaims to
     // crawlers. Revisit once real hreflang/URL-prefixed Nepali pages exist.

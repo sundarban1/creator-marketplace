@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
+import { cityPagePath, industryPagePath } from '../../lib/seo/creatorFilters';
 import { MapPin, Star, Users } from 'lucide-react';
 import { useT } from '../i18n';
 import { useAppAuth } from '../auth/AppAuthContext';
@@ -14,6 +15,8 @@ import { PortfolioGrid } from './PortfolioGrid';
 import { ApiError } from '../lib/apiClient';
 import { SEO } from '../../lib/seo/SEO';
 import { absoluteUrl } from '../../lib/seo/config';
+import { breadcrumbSchema } from '../../lib/seo/schema';
+import { cityFromLocation, isCreatorIndexable, truncateAtWord } from '../../lib/seo/indexability';
 import { Avatar } from '../ui/Avatar';
 import { Card } from '../ui/Card';
 import { PlatformIcon, platformMeta } from '../ui/PlatformIcon';
@@ -61,6 +64,10 @@ export function CreatorProfilePage() {
     const notFound = error instanceof ApiError && error.status === 404;
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+        {/* server.mjs serves every /creators/* URL with a 200 shell, so a
+            missing/private profile must say noindex itself — otherwise Google
+            files it as a soft 404 (or worse, indexes the "not found" text). */}
+        <SEO title={t('public.profileNotFoundTitle')} description={t('public.profileNotFoundBody')} path={`/creators/${handle}`} noindex />
         <EmptyState
           variant={notFound || creator?.isPrivate ? 'not-found' : 'error'}
           title={t('public.profileNotFoundTitle')}
@@ -74,9 +81,14 @@ export function CreatorProfilePage() {
   const name = creator.fullName ?? 'Creator';
   const canonicalHandle = creator.username ?? creator.id;
   const isTeam = SHOW_PROVIDER_BADGE && (creator.providerType === 'TEAM' || creator.providerType === 'AGENCY');
-  const metaDesc =
-    creator.bio?.slice(0, 155) ??
-    `${name}${creator.location ? ` · ${creator.location}` : ''} — content creator on Kolab.`;
+  const city = cityFromLocation(creator.location);
+  const where = city ? `${city}, Nepal` : 'Nepal';
+  const seoTitle = `${name} – Content Creator in ${where} | Kolab`;
+  const metaDesc = creator.bio?.trim()
+    ? truncateAtWord(`${name}, content creator in ${where}. ${creator.bio}`, 158)
+    : `Discover ${name}, a content creator based in ${where}. Explore their profile and connect through Kolab.`;
+  const indexable = isCreatorIndexable(creator);
+  const cityPath = cityPagePath(creator.location);
 
   const stat = creator.stats;
   const responseTime =
@@ -89,21 +101,38 @@ export function CreatorProfilePage() {
   return (
     <div>
       <SEO
-        title={name}
+        title={seoTitle}
         description={metaDesc}
         path={`/creators/${canonicalHandle}`}
         image={creator.avatarUrl ?? undefined}
-        type="article"
-        jsonLd={{
-          '@context': 'https://schema.org',
-          '@type': 'Person',
-          name,
-          description: creator.bio ?? undefined,
-          image: creator.avatarUrl ?? undefined,
-          address: creator.location ?? undefined,
-          url: absoluteUrl(`/creators/${canonicalHandle}`),
-          sameAs: creator.socialAccounts.map((a) => a.profileUrl).filter(Boolean) as string[],
-        }}
+        noindex={!indexable}
+        jsonLd={[
+          {
+            // ProfilePage wrapping Person is Google's documented markup for
+            // profile pages. Every field below is visible on the page itself.
+            '@context': 'https://schema.org',
+            '@type': 'ProfilePage',
+            url: absoluteUrl(`/creators/${canonicalHandle}`),
+            mainEntity: {
+              '@type': 'Person',
+              name,
+              ...(creator.username ? { alternateName: creator.username } : {}),
+              description: creator.bio ?? undefined,
+              image: creator.avatarUrl ?? undefined,
+              ...(creator.location ? { homeLocation: { '@type': 'Place', name: creator.location } } : {}),
+              ...(creator.categories?.length ? { knowsAbout: creator.categories } : {}),
+              url: absoluteUrl(`/creators/${canonicalHandle}`),
+              sameAs: creator.socialAccounts.map((a) => a.profileUrl).filter(Boolean) as string[],
+            },
+          },
+          breadcrumbSchema([
+            { name: 'Home', path: '/' },
+            cityPath && city
+              ? { name: `Influencers in ${city}`, path: cityPath }
+              : { name: 'Influencers in Nepal', path: '/influencers' },
+            { name, path: `/creators/${canonicalHandle}` },
+          ]),
+        ]}
       />
 
       <DetailHero backTo={paths.home} backLabel={t('public.backToHome')}>
@@ -124,12 +153,19 @@ export function CreatorProfilePage() {
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-ink-soft">
               {creator.username && <span>@{creator.username}</span>}
-              {creator.location && (
+              {creator.location && (cityPath ? (
+                // Same look as plain text; links to the city's creator page
+                // (internal link profile → location page, for discovery/SEO).
+                <Link to={cityPath} className="inline-flex items-center gap-1 hover:text-ink hover:underline">
+                  <MapPin size={13} />
+                  {creator.location}
+                </Link>
+              ) : (
                 <span className="inline-flex items-center gap-1">
                   <MapPin size={13} />
                   {creator.location}
                 </span>
-              )}
+              ))}
               {isTeam && (
                 <span className="inline-flex items-center gap-1 font-medium">
                   <Users size={13} />
@@ -143,9 +179,16 @@ export function CreatorProfilePage() {
             </div>
             {creator.categories.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-1.5">
-                {creator.categories.map((c) => (
-                  <CategoryPill key={c} label={c} meta={categoryMeta(c)} />
-                ))}
+                {creator.categories.map((c) => {
+                  const industryPath = industryPagePath(c);
+                  return industryPath ? (
+                    <Link key={c} to={industryPath} className="rounded-full transition-opacity hover:opacity-80">
+                      <CategoryPill label={c} meta={categoryMeta(c)} />
+                    </Link>
+                  ) : (
+                    <CategoryPill key={c} label={c} meta={categoryMeta(c)} />
+                  );
+                })}
               </div>
             )}
           </div>

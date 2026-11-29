@@ -3,6 +3,7 @@
  */
 
 import { apiRequest, apiUpload, apiUploadWithProgress, type ApiPagination } from '../lib/apiClient';
+import { track } from '../../lib/analytics';
 import type { EngagementState } from '../lib/engagement';
 import type { CreatorApplication, DeliverableFile, FacebookPageOption } from './creator';
 import type { CreatorProfile } from './publicMarketplace';
@@ -137,8 +138,16 @@ export interface CampaignRuleIssueDto {
   message: string;
 }
 
+// Analytics hooks live at the API layer so both creation flows (classic
+// CreateEventPage and the guided creator) count the same way. Only the
+// campaign type is sent — never titles, budgets or ids.
+const campaignTypeParam = (t?: string | null) => (t === 'OPEN_EVENT' ? 'open_event' : 'paid') as 'paid' | 'open_event';
+
 export function createGuidedDraft(body: GuidedDraftPayload): Promise<MyCampaign> {
-  return apiRequest<MyCampaign>('POST', '/api/campaigns/drafts', body).then((r) => r.data);
+  return apiRequest<MyCampaign>('POST', '/api/campaigns/drafts', body).then((r) => {
+    track('campaign_create_start', {});
+    return r.data;
+  });
 }
 
 export function saveGuidedDraft(id: string, body: GuidedDraftPayload, opts: { keepalive?: boolean } = {}): Promise<MyCampaign> {
@@ -150,7 +159,10 @@ export function fetchLatestDraft(signal?: AbortSignal): Promise<MyCampaign | nul
 }
 
 export function publishGuidedDraft(id: string): Promise<MyCampaign> {
-  return apiRequest<MyCampaign>('POST', `/api/campaigns/drafts/${id}/publish`).then((r) => r.data);
+  return apiRequest<MyCampaign>('POST', `/api/campaigns/drafts/${id}/publish`).then((r) => {
+    track('campaign_publish', { campaign_type: campaignTypeParam(r.data?.campaignType) });
+    return r.data;
+  });
 }
 
 export function validateCampaignDraft(body: GuidedDraftPayload): Promise<{ ready: boolean; issues: CampaignRuleIssueDto[]; complexity: string }> {
@@ -266,7 +278,11 @@ export interface CreateCampaignInput {
 }
 
 export function createCampaign(input: CreateCampaignInput): Promise<{ id: string }> {
-  return apiRequest<{ id: string }>('POST', '/api/campaigns', input).then((r) => r.data);
+  return apiRequest<{ id: string }>('POST', '/api/campaigns', input).then((r) => {
+    const campaign_type = campaignTypeParam(input.campaignType);
+    track(input.status === 'ACTIVE' ? 'campaign_publish' : 'campaign_draft_saved', { campaign_type });
+    return r.data;
+  });
 }
 
 /** Matches backend's updateCampaignSchema — a narrower field set than create (no aiGenerated/aiPrompt/goals). */

@@ -131,8 +131,11 @@ export function Hero({
       <div className="relative mx-auto max-w-5xl px-5 text-center sm:px-8">
         <motion.div initial="hidden" animate="show" variants={stagger()} className="flex flex-col items-center">
           <h1 className="lp-display text-balance text-[clamp(2.5rem,6vw,4.3rem)] leading-[1.06] text-lp-fg">
-            <TextReveal as="span" eager text={d.hero.headlineLine1} delay={0.1} className="block" wordClassName="inline-block" />
-            <TextReveal as="span" eager text={d.hero.headlineLine2} delay={0.35} className="block" wordClassName="inline-block lp-gradient-text" />
+            {/* The {' '} between the block lines is invisible on screen but keeps
+                the H1's text content "…collaboration starts here. For…" rather
+                than "collaborationstarts here.For" for crawlers reading raw text. */}
+            <TextReveal as="span" eager text={d.hero.headlineLine1} delay={0.1} className="block" wordClassName="inline-block" />{' '}
+            <TextReveal as="span" eager text={d.hero.headlineLine2} delay={0.35} className="block" wordClassName="inline-block lp-gradient-text" />{' '}
             <TextReveal as="span" eager text={d.hero.headlineLine3} delay={0.6} className="block" wordClassName="inline-block" />
           </h1>
 

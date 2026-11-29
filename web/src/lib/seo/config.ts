@@ -4,10 +4,10 @@
 export const SITE_URL = 'https://kolab.com.np';
 export const SITE_NAME = 'Kolab';
 
-// 1024x1024 brand mark — usable as a fallback og:image, but square art
-// crops awkwardly in link-preview cards (which expect ~1200x630). Swap in
-// a purpose-made social card image here once one exists.
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/icon.png`;
+// 1200×630 social card (rendered by scripts/generate-og-image.mjs) — the
+// size WhatsApp/Facebook/X previews expect. Pages with their own image
+// (creator avatars, event covers) pass `image` to <SEO> instead.
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
 
 export function absoluteUrl(path: string): string {
   return `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;

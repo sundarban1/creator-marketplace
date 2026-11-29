@@ -23,10 +23,32 @@
 // advertising more that mostly aren't.
 export const DEFAULT_ENTITY_LIMIT = 60;
 
+// MIRROR of isCreatorIndexable() in src/lib/seo/indexability.ts — keep in sync.
+const MIN_INDEXABLE_BIO_LENGTH = 40;
+function isCreatorIndexable(c) {
+  const hasBio = (c.bio ?? '').trim().length >= MIN_INDEXABLE_BIO_LENGTH;
+  const hasFocus = (c.categories?.length ?? 0) > 0 || (c.socialAccounts?.length ?? 0) > 0;
+  return hasBio && hasFocus;
+}
+
 async function fetchJson(url) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url} -> HTTP ${res.status}`);
   return res.json();
+}
+
+// Walks /api/public/creators page by page until `limit` creators are
+// collected or the list runs out. Returns the same `{ data: { creators } }`
+// shape as a single call so the caller doesn't care.
+async function fetchCreatorPages(apiOrigin, limit) {
+  const creators = [];
+  for (let page = 1; creators.length < limit && page <= 50; page++) {
+    const res = await fetchJson(`${apiOrigin}/api/public/creators?limit=20&page=${page}&sort=followers`);
+    const batch = res.data?.creators ?? [];
+    creators.push(...batch);
+    if (batch.length === 0 || creators.length >= (res.data?.total ?? 0)) break;
+  }
+  return { data: { creators: creators.slice(0, limit) } };
 }
 
 /**
@@ -36,7 +58,9 @@ async function fetchJson(url) {
  */
 export async function fetchIndexableEntities(apiOrigin, limit = DEFAULT_ENTITY_LIMIT) {
   const [creatorsRes, businessesRes, eventsRes] = await Promise.all([
-    fetchJson(`${apiOrigin}/api/public/creators?limit=${limit}&sort=followers`),
+    // Paged: the API clamps `limit` to 20 per request, so a single
+    // `?limit=60` call silently returned only 20 creators.
+    fetchCreatorPages(apiOrigin, limit),
     // No `sort` param falls back to the repo's default order (isVerified
     // desc, businessName asc) — deterministic, but not tied to which
     // businesses actually benefit most from being indexed. Explicit
@@ -52,8 +76,10 @@ export async function fetchIndexableEntities(apiOrigin, limit = DEFAULT_ENTITY_L
 
   const creators = (creatorsRes.data?.creators ?? [])
     // A creator with neither a username nor a public-enough profile to have
-    // one assigned isn't worth a dedicated indexable URL yet.
-    .filter((c) => c.username)
+    // one assigned isn't worth a dedicated indexable URL yet. Thin profiles
+    // are dropped too — the page itself renders them noindex, so listing
+    // them in the sitemap would only send Google mixed signals.
+    .filter((c) => c.username && isCreatorIndexable(c))
     .map((c) => ({ path: `/creators/${encodeURIComponent(c.username)}` }));
 
   const businesses = (businessesRes.data?.businesses ?? [])

@@ -151,7 +151,15 @@ async function main() {
       return route.abort();
     });
 
-    for (const route of allRoutes) {
+    // allRoutes grows during the crawl: creator profiles linked from the
+    // pages we snapshot (the "Creators in X" sections on city / industry /
+    // platform pages, the homepage showcase) are queued too, so every
+    // profile an SEO page links to has real HTML — not only the
+    // DEFAULT_ENTITY_LIMIT batch. generate-sitemap.mjs then lists exactly
+    // the indexable profiles found in dist/creators/.
+    const queued = new Set(allRoutes);
+    for (let i = 0; i < allRoutes.length; i++) {
+      const route = allRoutes[i];
       const url = `${ORIGIN}${route}`;
       // Deliberately not `waitUntil: 'networkidle'`. Playwright itself
       // discourages it, and here it's actively wrong: "no requests for
@@ -204,6 +212,16 @@ async function main() {
 
       const html = await page.content();
       results.push({ route, html });
+
+      if (!route.startsWith('/creators/')) {
+        for (const [, handle] of html.matchAll(/href="\/creators\/([^"?#/]+)"/g)) {
+          const linked = `/creators/${handle}`;
+          if (handle !== 'search' && !queued.has(linked)) {
+            queued.add(linked);
+            allRoutes.push(linked);
+          }
+        }
+      }
       console.log(`[prerender] crawled ${route}`);
     }
   } finally {

@@ -9,6 +9,7 @@ import { NotificationProvider } from './context/NotificationContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { PublicWhatsAppButton } from './components/PublicWhatsAppButton';
 import { RouteTitle } from './components/RouteTitle';
+import { AnalyticsPageTypes } from './components/AnalyticsPageTypes';
 import { RouteFallback } from './components/RouteFallback';
 import { PrerenderRelease } from './components/PrerenderRelease';
 import { marketplaceRoutes } from './app/AppRoutes';
@@ -142,6 +143,8 @@ export default function App() {
         <PrerenderRelease />
         {/* Tab titles for app/admin/auth routes (public pages use <SEO>). */}
         <RouteTitle />
+        {/* GA4 page_type_view for discovery/landing pages (lib/analytics.ts). */}
+        <AnalyticsPageTypes />
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />

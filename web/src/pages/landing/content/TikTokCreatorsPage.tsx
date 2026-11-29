@@ -1,5 +1,6 @@
 import { Compass, Handshake, MessageSquare, Music2, ShieldCheck, TrendingUp } from 'lucide-react';
 import { ContentPageLayout } from './ContentPageLayout';
+import { FeaturedCreators } from './FeaturedCreators';
 import { ContentSection, BenefitGrid, ContentList } from '../components/ContentBlocks';
 import { webPageSchema } from '../../../lib/seo/schema';
 import { LandingLanguageProvider, useLandingLanguage } from '../context/LanguageContext';
@@ -226,6 +227,9 @@ function TikTokCreatorsPageInner() {
           <span>{t.sections.categories.note}</span>
         </p>
       </ContentSection>
+
+      {/* Real public creators (hidden below 3 — see FeaturedCreators). */}
+      <FeaturedCreators filter={{ platforms: ['tiktok'] }} label={lang === 'ne' ? 'TikTok क्रिएटरहरू' : 'TikTok creators'} searchQuery="tiktok creators" />
 
       <ContentSection heading={t.sections.howToHire.heading}>
         <ContentList items={t.sections.howToHire.items} />

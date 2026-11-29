@@ -5,6 +5,7 @@ import './index.css'
 import App from './App.tsx'
 import { ErrorFallback } from './components/ErrorFallback.tsx'
 import { holdPrerenderSnapshot } from './lib/prerenderHold'
+import { initAnalytics } from './lib/analytics'
 
 const SENSITIVE_KEY_PATTERN = /password|token|otp|secret/i
 
@@ -34,6 +35,9 @@ Sentry.init({
     return event
   },
 })
+
+// GA4 — reads VITE_GA_ID, production host only (see lib/analytics.ts).
+initAnalytics()
 
 const rootEl = document.getElementById('root')!
 // Keep the prerendered snapshot visible until the live page is ready (no blink).

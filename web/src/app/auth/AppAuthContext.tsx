@@ -22,6 +22,7 @@ import {
 
 import { clearSession, getAccessToken, getRefreshToken, isImpersonating, onSessionChange, readStoredUser, writeStoredUser } from '../lib/apiClient';
 import * as authApi from '../api/auth';
+import { track, toRole } from '../../lib/analytics';
 import type { AuthUser, Identifier, RegisterInput, SocialAuthResult } from '../api/auth';
 import { claimShareSignup } from '../api/opportunityShare';
 import { takeShareReceipt } from '../lib/shareContext';
@@ -61,6 +62,13 @@ interface AppAuthValue {
 }
 
 const AppAuthContext = createContext<AppAuthValue | null>(null);
+
+// Social sign-in: a pending role choice = sign-up started; a brand-new
+// account = sign-up completed. Returning users log nothing.
+function trackSocial(res: SocialAuthResult, method: 'google' | 'apple' | 'tiktok') {
+  if (res.needsRole) track('sign_up_start', { method });
+  else if (res.isNewUser) track('sign_up', { role: toRole(res.user.role), method });
+}
 
 export function AppAuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -160,10 +168,19 @@ export function AppAuthProvider({ children }: { children: ReactNode }) {
     [adoptSession],
   );
 
+  // Analytics (lib/analytics.ts): role + method only — never the identifier.
+  const register = useCallback<AppAuthValue['register']>(async (identifier, input) => {
+    const res = await authApi.register(identifier, input);
+    track('sign_up_start', { role: toRole(input.role), method: identifier.email ? 'email' : 'phone' });
+    return res;
+  }, []);
+
   const verifyOtp = useCallback<AppAuthValue['verifyOtp']>(
     async (identifier, code) => {
       const next = await authApi.verifyOtp(identifier, code);
       adoptSession(next);
+      // Signup OTP (password reset uses verifyResetOtp) → account verified.
+      track('sign_up', { role: toRole(next.role), method: identifier.email ? 'email' : 'phone' });
       return next;
     },
     [adoptSession],
@@ -173,6 +190,7 @@ export function AppAuthProvider({ children }: { children: ReactNode }) {
     async (accessToken, role) => {
       const res = await authApi.googleAuth(accessToken, role);
       if (!res.needsRole) adoptSession(res.user);
+      trackSocial(res, 'google');
       return res;
     },
     [adoptSession],
@@ -182,6 +200,7 @@ export function AppAuthProvider({ children }: { children: ReactNode }) {
     async (code, redirectUri, role) => {
       const res = await authApi.googleAuthWithCode(code, redirectUri, role);
       if (!res.needsRole) adoptSession(res.user);
+      trackSocial(res, 'google');
       return res;
     },
     [adoptSession],
@@ -191,6 +210,7 @@ export function AppAuthProvider({ children }: { children: ReactNode }) {
     async (input) => {
       const res = await authApi.appleAuth(input);
       if (!res.needsRole) adoptSession(res.user);
+      trackSocial(res, 'apple');
       return res;
     },
     [adoptSession],
@@ -205,6 +225,7 @@ export function AppAuthProvider({ children }: { children: ReactNode }) {
     async (input) => {
       const res = await authApi.tiktokAuth(input);
       if (!res.needsRole) adoptSession(res.user);
+      trackSocial(res, 'tiktok');
       return res;
     },
     [adoptSession],
@@ -236,7 +257,7 @@ export function AppAuthProvider({ children }: { children: ReactNode }) {
       isCreator: user?.role === 'CREATOR',
       isBusiness: user?.role === 'BUSINESS',
       loginWithPassword,
-      register: authApi.register,
+      register,
       verifyOtp,
       resendOtp: authApi.resendOtp,
       forgotPassword: authApi.forgotPassword,
@@ -256,6 +277,7 @@ export function AppAuthProvider({ children }: { children: ReactNode }) {
       user,
       status,
       loginWithPassword,
+      register,
       verifyOtp,
       googleAuth,
       googleAuthWithCode,

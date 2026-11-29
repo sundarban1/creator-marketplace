@@ -536,6 +536,10 @@ export const ne: LandingDict = {
     whatYouGet: 'Kolab मा तपाईंले के पाउनुहुन्छ',
     howItWorks: 'यसले कसरी काम गर्छ',
     verifiedSafe: 'प्रमाणित, सुरक्षित सहकार्य',
+    creatorsOnKolab: 'Kolab मा {label}',
+    creatorsOnKolabSub: 'अहिले Kolab मा रहेका केही सार्वजनिक क्रिएटर प्रोफाइलहरू।',
+    seeMoreCreators: 'थप क्रिएटरहरू हेर्नुहोस्',
+    followers: 'फलोअर्स',
   },
 
   launchAnnouncement: {

@@ -5,6 +5,10 @@ import type { FAQItem } from '../../components/FAQAccordion';
 import { webPageSchema } from '../../../../lib/seo/schema';
 import { LandingLanguageProvider, useLandingLanguage } from '../../context/LanguageContext';
 import { defaultBenefits, defaultSteps, defaultFaqs, CORE_RELATED, type NicheLabel } from './shared';
+import { FeaturedCreators } from '../FeaturedCreators';
+import { filterForNicheSlug } from '../../../../lib/seo/creatorFilters';
+
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // Shared template for the programmatic SEO landing pages targeting
 // "<niche> influencers/creators Nepal" and "influencers <city>" keyword
@@ -57,6 +61,7 @@ function NichePageInner({ config }: { config: NicheConfig }) {
   const copy = config[lang];
   const path = `/${config.slug}`;
   const related = [...CORE_RELATED[lang], ...(copy.relatedExtra ? [copy.relatedExtra] : [])];
+  const creatorFilter = filterForNicheSlug(config.slug);
 
   return (
     <ContentPageLayout
@@ -91,6 +96,14 @@ function NichePageInner({ config }: { config: NicheConfig }) {
           <p key={i}>{p}</p>
         ))}
       </ContentSection>
+
+      {creatorFilter && (
+        <FeaturedCreators
+          filter={creatorFilter}
+          label={capitalize(config.label[lang])}
+          searchQuery={config.label.en}
+        />
+      )}
 
       <ContentSection heading={d.contentPage.howItWorks}>
         <ContentList items={defaultSteps(config.label, lang)} />

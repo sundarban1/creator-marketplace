@@ -53,9 +53,11 @@ export const STATIC_ROUTES = [
   '/influencers-butwal',
   '/influencers-biratnagar',
   '/influencers-dharan',
+  '/influencers-itahari',
   '/support',
   '/privacy',
   '/terms',
+  '/community-guidelines',
   '/about',
   '/trust-and-safety',
 ];

@@ -418,4 +418,63 @@ export const CITY_PAGES: NicheConfig[] = [
       ctaSub: 'धरानका क्रिएटरहरूसँग जोडिन Kolab डाउनलोड गर्नुहोस्।',
     },
   },
+  {
+    // Added 2026-11-28: Itahari had 37 public creators on Kolab — second only
+    // to Kathmandu — with no page. Category mix below reflects those profiles
+    // (Fashion, Events & Entertainment, Food & Beverage, Beauty, Fitness, Cafés).
+    slug: 'influencers-itahari',
+    icon: MapPin,
+    keywords: ['influencers Itahari', 'content creators Itahari', 'Itahari influencer marketing', 'hire influencer Itahari'],
+    label: { en: 'Itahari creators', ne: 'इटहरी क्रिएटरहरू' },
+    en: {
+      seoTitle: 'Influencers in Itahari | Hire Itahari Content Creators',
+      seoDescription: 'Find and hire influencers and content creators in Itahari on Kolab — fashion, events, food, beauty and fitness creators at the crossroads of eastern Nepal.',
+      breadcrumbName: 'Itahari Influencers',
+      eyebrow: 'Influencers in Itahari',
+      heading: 'Influencers in Itahari',
+      intro: "Sitting where the East-West Highway meets the Koshi Highway, Itahari has grown into one of eastern Nepal's busiest commercial towns — and one of the most active creator communities on Kolab outside Kathmandu.",
+      overviewHeading: "Itahari's creator scene",
+      overviewParagraphs: [
+        "Itahari's position between Dharan and Biratnagar puts it at the center of eastern Nepal's movement of people and trade. Its shops, cafés, events and fashion stores need local promotion, and a young creator community has grown up around them.",
+        'Kolab connects Itahari businesses — and brands that want to reach Sunsari and the wider Koshi region — with creators who already post from and about the city.',
+      ],
+      secondHeading: 'Creators across every niche in Itahari',
+      secondParagraphs: [
+        'Itahari creators on Kolab most often cover Fashion & Clothing, Events & Entertainment, Food & Beverage, Beauty, Fitness & Wellness, Lifestyle and café content, with TikTok the most commonly connected platform.',
+        'Businesses can filter creator search for Itahari-based profiles, or post an open event to invite local creators to a launch, opening or promotion.',
+      ],
+      trustParagraph: 'Itahari creator partnerships run through the same verified-profile, escrow-protected process as every location on Kolab.',
+      faqsExtra: [
+        { question: 'Can I find creators who cover both Itahari and nearby cities?', answer: 'Yes — many eastern Nepal creators post across Itahari, Dharan and Biratnagar. Filter by location in creator search, then check each profile\'s bio and social accounts for the areas they cover.' },
+      ],
+      relatedExtra: { label: 'Dharan Influencers', path: '/influencers-dharan', description: "Explore creators in Itahari's neighbouring hill city." },
+      ctaHeading: 'Find Influencers in Itahari',
+      ctaSub: 'Download Kolab to connect with Itahari creators.',
+    },
+    ne: {
+      seoTitle: 'Influencers in Itahari | Hire Itahari Content Creators',
+      seoDescription: 'Find and hire influencers and content creators in Itahari on Kolab — fashion, events, food, beauty and fitness creators at the crossroads of eastern Nepal.',
+      breadcrumbName: 'इटहरी इन्फ्लुएन्सरहरू',
+      eyebrow: 'इटहरीका इन्फ्लुएन्सरहरू',
+      heading: 'इटहरीका इन्फ्लुएन्सरहरू',
+      intro: 'पूर्व-पश्चिम राजमार्ग र कोशी राजमार्ग मिल्ने ठाउँमा रहेको इटहरी पूर्वी नेपालको व्यस्त व्यापारिक सहर बनेको छ — र काठमाडौं बाहिर Kolab मा सबैभन्दा सक्रिय क्रिएटर समुदायहरू मध्ये एक पनि।',
+      overviewHeading: 'इटहरीको क्रिएटर दृश्य',
+      overviewParagraphs: [
+        'धरान र विराटनगरको बीचमा रहेकाले इटहरी पूर्वी नेपालको आवतजावत र व्यापारको केन्द्रमा छ। यहाँका पसल, क्याफे, कार्यक्रम र फेसन स्टोरहरूलाई स्थानीय प्रचार चाहिन्छ, र तिनैको वरिपरि युवा क्रिएटर समुदाय बढेको छ।',
+        'Kolab ले इटहरीका व्यवसायहरू — र सुनसरी तथा कोशी क्षेत्रसम्म पुग्न चाहने ब्रान्डहरूलाई — सहरबाट र सहरको बारेमा पोस्ट गर्ने क्रिएटरहरूसँग जोड्छ।',
+      ],
+      secondHeading: 'इटहरीमा हरेक निचका क्रिएटरहरू',
+      secondParagraphs: [
+        'Kolab मा इटहरीका क्रिएटरहरूले प्रायः फेसन र कपडा, कार्यक्रम र मनोरञ्जन, खाना र पेय, सौन्दर्य, फिटनेस, लाइफस्टाइल र क्याफे सामग्री समेट्छन्, र TikTok सबैभन्दा धेरै जोडिएको प्लेटफर्म हो।',
+        'व्यवसायहरूले इटहरी-आधारित प्रोफाइलका लागि क्रिएटर खोज फिल्टर गर्न, वा लन्च, उद्घाटन वा प्रचारमा स्थानीय क्रिएटरहरूलाई बोलाउन ओपन इभेन्ट पोस्ट गर्न सक्छन्।',
+      ],
+      trustParagraph: 'इटहरी क्रिएटर साझेदारीहरू Kolab को हरेक स्थानमा जस्तै उही प्रमाणित-प्रोफाइल, एस्क्रो-सुरक्षित प्रक्रियाबाट चल्छन्।',
+      faqsExtra: [
+        { question: 'के म इटहरी र नजिकका सहर दुवै समेट्ने क्रिएटर भेट्टाउन सक्छु?', answer: 'सक्नुहुन्छ — पूर्वी नेपालका धेरै क्रिएटरहरूले इटहरी, धरान र विराटनगरमा पोस्ट गर्छन्। क्रिएटर खोजमा स्थान फिल्टर गर्नुहोस्, अनि उनीहरूले समेट्ने क्षेत्र हेर्न प्रत्येक प्रोफाइलको बायो र सामाजिक खाता जाँच्नुहोस्।' },
+      ],
+      relatedExtra: { label: 'धरान इन्फ्लुएन्सरहरू', path: '/influencers-dharan', description: 'इटहरीको छिमेकी पहाडी सहरका क्रिएटरहरू अन्वेषण गर्नुहोस्।' },
+      ctaHeading: 'इटहरीमा इन्फ्लुएन्सरहरू फेला पार्नुहोस्',
+      ctaSub: 'इटहरीका क्रिएटरहरूसँग जोडिन Kolab डाउनलोड गर्नुहोस्।',
+    },
+  },
 ];

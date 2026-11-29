@@ -13,8 +13,8 @@ const VS_DMS_ACCENTS = ['violet', 'orange', 'violet', 'orange'] as const;
 const COPY = {
   en: {
     seo: {
-      title: 'Hire Influencers & Creators in Nepal | For Brands',
-      description: 'Kolab helps Nepali brands and businesses discover and hire verified content creators for paid campaigns. Post a campaign and collaborate with the right creators, fast.',
+      title: 'Hire Content Creators in Nepal | Influencer Marketing | Kolab',
+      description: 'Looking for content creators in Nepal? Kolab helps businesses discover creators, publish campaigns, and collaborate directly for brand promotions.',
     },
     breadcrumbName: 'Brands',
     eyebrow: 'For Brands',
@@ -104,8 +104,8 @@ const COPY = {
   },
   ne: {
     seo: {
-      title: 'Hire Influencers & Creators in Nepal | For Brands',
-      description: 'Kolab helps Nepali brands and businesses discover and hire verified content creators for paid campaigns. Post a campaign and collaborate with the right creators, fast.',
+      title: 'Hire Content Creators in Nepal | Influencer Marketing | Kolab',
+      description: 'Looking for content creators in Nepal? Kolab helps businesses discover creators, publish campaigns, and collaborate directly for brand promotions.',
     },
     breadcrumbName: 'ब्रान्डहरू',
     eyebrow: 'ब्रान्डहरूका लागि',

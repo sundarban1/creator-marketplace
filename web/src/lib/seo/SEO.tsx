@@ -65,7 +65,9 @@ export function SEO({ title, description, path, image = DEFAULT_OG_IMAGE, type =
       removeMeta('name', 'keywords');
     }
     upsertLink('canonical', url);
-    upsertMeta('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow');
+    // "noindex, follow": keep the page out of results but let crawlers follow
+    // its links (a thin profile or search page still links to good profiles).
+    upsertMeta('name', 'robots', noindex ? 'noindex, follow' : 'index, follow');
 
     upsertMeta('property', 'og:type', type);
     upsertMeta('property', 'og:title', fullTitle);

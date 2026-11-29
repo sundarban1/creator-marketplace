@@ -557,6 +557,11 @@ export const en = {
     whatYouGet: 'What you get on Kolab',
     howItWorks: 'How it works',
     verifiedSafe: 'Verified, safe collaborations',
+    // FeaturedCreators — {label} is e.g. "Itahari creators" / "TikTok creators".
+    creatorsOnKolab: '{label} on Kolab',
+    creatorsOnKolabSub: 'A few of the public creator profiles on Kolab right now.',
+    seeMoreCreators: 'See more creators',
+    followers: 'followers',
   },
 
   launchAnnouncement: {

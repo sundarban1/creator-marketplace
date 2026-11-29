@@ -5,7 +5,8 @@ import { StandalonePageShell } from './StandalonePageShell';
 import { useLandingLanguage } from './context/LanguageContext';
 import { fadeUp, stagger } from './lib/motion';
 import { SEO } from '../../lib/seo/SEO';
-import { webPageSchema } from '../../lib/seo/schema';
+import { organizationSchema } from '../../lib/seo/schema';
+import { absoluteUrl, SITE_URL } from '../../lib/seo/config';
 
 function Section({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
@@ -26,11 +27,22 @@ function AboutContent() {
 
   return (
     <motion.div initial="hidden" animate="show" variants={stagger()}>
+      {/* Search-result title/description are English-only and separate from
+          the visible heading (a.title), which stays as designed. */}
       <SEO
-        title={a.title}
-        description={a.intro}
+        title="About Kolab – Nepal's Creator Collaboration Platform"
+        description="Kolab, by Kolab Technologies Pvt. Ltd., is Nepal's creator collaboration platform — helping businesses find content creators and creators find paid brand collaborations."
         path="/about"
-        jsonLd={[webPageSchema({ path: '/about', title: `${a.title} | Kolab`, description: a.intro })]}
+        jsonLd={[
+          {
+            '@context': 'https://schema.org',
+            '@type': 'AboutPage',
+            name: "About Kolab – Nepal's Creator Collaboration Platform",
+            url: absoluteUrl('/about'),
+            about: { '@id': `${SITE_URL}/#organization` },
+          },
+          organizationSchema(),
+        ]}
       />
       <motion.div variants={fadeUp} className="flex flex-col items-center text-center">
         <img src="/logo.png" alt="Kolab" width={540} height={180} className="h-10 w-auto object-contain" />

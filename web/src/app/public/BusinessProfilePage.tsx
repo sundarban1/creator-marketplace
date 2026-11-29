@@ -10,6 +10,7 @@ import { fetchCategories } from '../api/catalog';
 import { ApiError } from '../lib/apiClient';
 import { SEO } from '../../lib/seo/SEO';
 import { absoluteUrl } from '../../lib/seo/config';
+import { truncateAtWord } from '../../lib/seo/indexability';
 import { Avatar } from '../ui/Avatar';
 import { Card } from '../ui/Card';
 import { EmptyState } from '../ui/EmptyState';
@@ -53,6 +54,8 @@ export function BusinessProfilePage() {
     const notFound = error instanceof ApiError && error.status === 404;
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+        {/* 200-status shell from server.mjs — noindex avoids a soft 404. */}
+        <SEO title={t('public.businessNotFoundTitle')} description={t('public.businessNotFoundBody')} path={`/businesses/${id}`} noindex />
         <EmptyState
           variant={notFound || business?.isPrivate ? 'not-found' : 'error'}
           title={t('public.businessNotFoundTitle')}
@@ -65,9 +68,13 @@ export function BusinessProfilePage() {
 
   const name = business.businessName ?? 'Business';
   const location = [business.city, business.district, business.province].filter(Boolean).join(', ');
-  const metaDesc =
-    business.description?.slice(0, 155) ??
-    `${name}${location ? ` · ${location}` : ''} — hiring content creators on Kolab.`;
+  // `||` not `??`: an empty-string description used to produce an empty meta
+  // description. City in the title keeps same-named businesses distinct.
+  const place = [business.city, business.district].find((p) => p && !/province/i.test(p)) ?? null;
+  const seoTitle = `${name} – ${place ? `${place}, ` : ''}Nepal | Kolab`;
+  const metaDesc = business.description?.trim()
+    ? truncateAtWord(business.description, 158)
+    : `${name}${location ? ` · ${location}` : ''} — collaborating with content creators on Kolab.`;
   const socialLinks = Object.entries(business.socialLinks ?? {}).filter(([, url]) => Boolean(url));
   const reviews = business.reviews ?? [];
   const reviewCount = reviews.length;
@@ -81,11 +88,10 @@ export function BusinessProfilePage() {
   return (
     <div>
       <SEO
-        title={name}
+        title={seoTitle}
         description={metaDesc}
         path={canonicalPath}
         image={business.logoUrl ?? undefined}
-        type="article"
         jsonLd={{
           '@context': 'https://schema.org',
           '@type': 'Organization',

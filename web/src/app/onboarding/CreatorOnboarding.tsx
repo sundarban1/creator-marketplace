@@ -8,6 +8,7 @@ import { useAsync } from '../lib/useAsync';
 import { useDebouncedValue } from '../lib/useDebouncedValue';
 import { updateCreatorProfile, isUsernameAvailable } from '../api/creator';
 import { isEmailAvailable, completeOnboarding } from '../api/auth';
+import { track } from '../../lib/analytics';
 import { fetchCategories } from '../api/catalog';
 import { sortOtherLast } from '../lib/sortOtherLast';
 import { resolveAvailableUsernames } from '../lib/usernameSuggestions';
@@ -190,6 +191,7 @@ export function CreatorOnboarding() {
       const bio = generateProviderBio(selectedCategories, providerType);
       await updateCreatorProfile({ categories: selectedCategories, bio });
       await completeOnboarding();
+      track('onboarding_complete', { role: 'creator' });
       // Session's `name`/`creatorProfile.fullName` were whatever the backend
       // fell back to at signup (the phone number, for phone accounts) — patch
       // them in-memory now so the shell's navbar shows the real name straight

@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Sparkles, X } from 'lucide-react';
 import { SuggestDescriptionButton } from './SuggestDescriptionButton';
@@ -6,6 +6,7 @@ import { useT } from '../i18n';
 import { useAsync } from '../lib/useAsync';
 import { fetchCategories, fetchActivePlatforms } from '../api/catalog';
 import { createCampaign, generateAiDraft, generateEventAiDraft } from '../api/business';
+import { track } from '../../lib/analytics';
 import { AiGeneratingOverlay } from './AiGeneratingOverlay';
 import { LocationAutocomplete } from '../public/LocationAutocomplete';
 import { PageHeader } from '../ui/PageHeader';
@@ -41,6 +42,12 @@ export function CreateEventPage() {
   const navigate = useNavigate();
   const categories = useAsync((s) => fetchCategories(s), []);
   const platformList = useAsync((s) => fetchActivePlatforms(s), []);
+
+  // Classic create form opened = campaign creation started (the guided flow
+  // records this when its first draft is created — see api/business.ts).
+  useEffect(() => {
+    track('campaign_create_start', {});
+  }, []);
 
   const [aiPrompt, setAiPrompt] = useState('');
   const [aiBusy, setAiBusy] = useState(false);
