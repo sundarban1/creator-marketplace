@@ -225,6 +225,7 @@ export function LandingFooter() {
             <FooterLink to="/about">{d.nav.links.about}</FooterLink>
             <FooterLink to="/community/events">{d.nav.links.events}</FooterLink>
             <FooterLink to="/trust-and-safety">{d.nav.links.trustSafety}</FooterLink>
+            <FooterLink to="/child-safety">Child Safety</FooterLink>
             <FooterLink to="/industries-nepal">Browse by Industry</FooterLink>
             <FooterLink to="/cities-nepal">Browse by City</FooterLink>
             <FooterLink to="/support">{d.footer.support}</FooterLink>
@@ -242,6 +243,7 @@ export function LandingFooter() {
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs">
             <FooterLink to="/privacy">{d.footer.privacy}</FooterLink>
             <FooterLink to="/terms">{d.footer.terms}</FooterLink>
+            <FooterLink to="/child-safety">Child Safety</FooterLink>
             <FooterLink to="/support">{d.footer.support}</FooterLink>
           </div>
           {/* Admin-managed via the dashboard's Company page — only renders once set */}

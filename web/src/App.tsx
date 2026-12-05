@@ -48,6 +48,7 @@ const CreatorMarketplaceNepalPage = named(() => import('./pages/landing/content/
 const ContentCreatorsPage = named(() => import('./pages/landing/content/ContentCreatorsPage'), 'ContentCreatorsPage');
 const BrandsPage = named(() => import('./pages/landing/content/BrandsPage'), 'BrandsPage');
 const TrustSafetyPage = named(() => import('./pages/landing/content/TrustSafetyPage'), 'TrustSafetyPage');
+const ChildSafetyPage = named(() => import('./pages/landing/content/ChildSafetyPage'), 'ChildSafetyPage');
 const InfluencerMarketingNepalPage = named(() => import('./pages/landing/content/InfluencerMarketingNepalPage'), 'InfluencerMarketingNepalPage');
 const BrandCollaborationNepalPage = named(() => import('./pages/landing/content/BrandCollaborationNepalPage'), 'BrandCollaborationNepalPage');
 const TikTokCreatorsPage = named(() => import('./pages/landing/content/TikTokCreatorsPage'), 'TikTokCreatorsPage');
@@ -153,6 +154,7 @@ export default function App() {
           <Route path="/support" element={<SupportPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/trust-and-safety" element={<TrustSafetyPage />} />
+          <Route path="/child-safety" element={<ChildSafetyPage />} />
           <Route path="/creator-marketplace-nepal" element={<CreatorMarketplaceNepalPage />} />
           <Route path="/content-creators" element={<ContentCreatorsPage />} />
           <Route path="/brands" element={<BrandsPage />} />

@@ -33,7 +33,8 @@ interface ContentPageLayoutProps {
   children: ReactNode;
   faqs?: FAQItem[];
   related?: RelatedLink[];
-  cta: { heading: string; sub: string };
+  /** Closing download CTA — omit on policy pages where an app pitch is out of place. */
+  cta?: { heading: string; sub: string };
   /** Hide the visual breadcrumb (schema is still emitted). */
   hideBreadcrumb?: boolean;
 }
@@ -134,7 +135,7 @@ export function ContentPageLayout({ seo, breadcrumb, icon: Icon, eyebrow, headin
             </motion.section>
           )}
 
-          <CTASection heading={cta.heading} sub={cta.sub} />
+          {cta && <CTASection heading={cta.heading} sub={cta.sub} />}
         </main>
 
         <LandingFooter />

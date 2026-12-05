@@ -60,4 +60,5 @@ export const STATIC_ROUTES = [
   '/community-guidelines',
   '/about',
   '/trust-and-safety',
+  '/child-safety',
 ];

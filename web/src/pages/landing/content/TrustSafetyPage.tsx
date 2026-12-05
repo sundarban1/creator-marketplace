@@ -41,6 +41,7 @@ const COPY = {
       { label: 'About Kolab', path: '/about', description: 'Who we are and why Kolab exists.' },
       { label: 'Terms of Service', path: '/terms', description: 'The full terms that govern using Kolab.' },
       { label: 'Privacy Policy', path: '/privacy', description: 'How your data is collected and used.' },
+      { label: 'Child Safety Standards', path: '/child-safety', description: 'Our zero-tolerance standards against child exploitation.' },
       { label: 'Support', path: '/support', description: 'Contact our team or browse frequently asked questions.' },
     ],
     cta: { heading: 'Ready to Collaborate Safely?', sub: 'Download Kolab and start your first collaboration.' },

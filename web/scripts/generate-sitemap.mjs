@@ -52,6 +52,7 @@ const PRIORITY = {
   '/community-guidelines': 0.3,
   '/about': 0.5,
   '/trust-and-safety': 0.5,
+  '/child-safety': 0.4,
 };
 const DEFAULT_STATIC_PRIORITY = 0.6;
 const DYNAMIC_PRIORITY = { creators: 0.6, businesses: 0.6, events: 0.7, communityEvents: 0.6 };
