@@ -1,5 +1,6 @@
 import { AuthProvider, Role } from '@prisma/client';
 import prisma from '../../prisma';
+import { findEvidenceHold } from '../moderation/evidenceHold';
 import { cacheOtp, otpKnownWrong, clearCachedOtp } from '../../utils/otpCache';
 import { denyRefreshToken, denyRefreshTokens } from '../../utils/tokenDenylist';
 import { refreshTokenExpiry } from '../../utils/jwt';
@@ -370,8 +371,16 @@ export class AuthRepository {
     });
   }
 
+  // Refuses (returns the hold) while the user is the subject of moderation
+  // evidence — see modules/moderation/evidenceHold.ts. Checked inside the
+  // same transaction as the delete.
   async deleteAccount(userId: string) {
-    return prisma.user.delete({ where: { id: userId } });
+    return prisma.$transaction(async (tx) => {
+      const hold = await findEvidenceHold(userId, tx);
+      if (hold) return { deleted: false as const, hold };
+      await tx.user.delete({ where: { id: userId } });
+      return { deleted: true as const, hold: null };
+    });
   }
 
   async saveOtp(userId: string, code: string, expiresAt: Date) {

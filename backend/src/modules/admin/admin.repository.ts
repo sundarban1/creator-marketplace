@@ -1,5 +1,6 @@
 import { Role, CampaignStatus } from '@prisma/client';
 import prisma from '../../prisma';
+import { findEvidenceHold } from '../moderation/evidenceHold';
 
 // Percent-style numeric settings — an admin-entered 0 is a real value, so
 // only a missing/blank/non-numeric entry falls back (a plain `Number(v) || d`
@@ -724,8 +725,16 @@ export class AdminRepository {
     });
   }
 
+  // Refuses (returns the hold) while the user is the subject of moderation
+  // evidence — see modules/moderation/evidenceHold.ts. Checked inside the
+  // same transaction as the delete.
   async deleteUser(userId: string) {
-    return prisma.user.delete({ where: { id: userId } });
+    return prisma.$transaction(async (tx) => {
+      const hold = await findEvidenceHold(userId, tx);
+      if (hold) return { deleted: false as const, hold };
+      await tx.user.delete({ where: { id: userId } });
+      return { deleted: true as const, hold: null };
+    });
   }
 
   // ── Platform Settings ────────────────────────────────────────────────────────

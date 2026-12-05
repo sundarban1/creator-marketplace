@@ -566,7 +566,19 @@ export class AuthService {
       await revokeAppleToken(appleAccount.refreshToken, 'refresh_token');
     }
 
-    await this.repo.deleteAccount(userId);
+    const result = await this.repo.deleteAccount(userId);
+    if (!result.deleted) {
+      // Under a moderation evidence hold: keep the account and its content.
+      // Moderators are told someone under review tried to delete.
+      notificationService.createForAdmins({
+        type:    'account_deletion_blocked',
+        title:   'Account deletion blocked',
+        body:    `${user.email} tried to delete their account while under moderation review (${result.hold.openReports} open, ${result.hold.confirmedSerious} confirmed serious report(s)).`,
+        refId:   user.id,
+        refType: 'user',
+      }).catch(() => {});
+      throw new AppError(getDict().auth.accountDeletionUnderReview, HttpStatus.CONFLICT, true, { code: 'ACCOUNT_UNDER_REVIEW' });
+    }
 
     notificationService.createForAdmins({
       type:    'account_deleted',

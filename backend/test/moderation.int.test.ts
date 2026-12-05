@@ -30,6 +30,8 @@ import { moderationAdminService } from '../src/modules/moderation/moderation.adm
 import { blockService, hiddenFor } from '../src/modules/moderation/block.service';
 import { termsService } from '../src/modules/legal/terms.service';
 import { CampaignService } from '../src/modules/campaign/campaign.service';
+import { AuthService } from '../src/modules/auth/auth.service';
+import { AdminService } from '../src/modules/admin/admin.service';
 
 const d = hasDb ? describe : describe.skip;
 const reports = new ReportService();
@@ -200,5 +202,34 @@ d('UGC moderation (integration)', () => {
     expect(st.accepted).toBe(false);
     expect(st.ageRequired).toBe(false);
     expect(await prisma.termsAcceptance.count({ where: { userId: s.reporterUser.id } })).toBe(1);
+  });
+  it('evidence hold: a reported user cannot delete their account; reporter deletion keeps the report', async () => {
+    const s = await seed();
+    const auth = new AuthService();
+    const admin = new AdminService();
+    const r = await reports.create(s.reporterUser.id, { targetType: 'PORTFOLIO_ITEM', targetId: s.item.id, reason: 'EXPLOITATION' });
+
+    // Open report → self-delete and admin delete both refused, content intact.
+    await expect(auth.deleteAccount(s.ownerUser.id)).rejects.toMatchObject({ statusCode: 409, data: { code: 'ACCOUNT_UNDER_REVIEW' } });
+    await expect(admin.removeUser(s.ownerUser.id)).rejects.toMatchObject({ statusCode: 409, data: { code: 'EVIDENCE_HOLD' } });
+    expect(await prisma.user.count({ where: { id: s.ownerUser.id } })).toBe(1);
+    expect(await prisma.portfolioItem.count({ where: { id: s.item.id } })).toBe(1);
+    expect(await prisma.notification.count({ where: { userId: s.admin.id, type: 'account_deletion_blocked' } })).toBe(1);
+
+    // Confirmed URGENT report keeps the hold even after it is closed.
+    await prisma.report.update({ where: { id: r.id }, data: { status: 'RESOLVED', verification: 'VALID' } });
+    await expect(auth.deleteAccount(s.ownerUser.id)).rejects.toMatchObject({ statusCode: 409 });
+
+    // Reporter deleting their own account keeps the report (reporterId → null).
+    await auth.deleteAccount(s.reporterUser.id);
+    const kept = await prisma.report.findUniqueOrThrow({ where: { id: r.id } });
+    expect(kept.reporterId).toBeNull();
+    expect(kept.evidence).not.toBeNull();
+
+    // An invalid, closed report doesn't hold the account.
+    await prisma.report.update({ where: { id: r.id }, data: { verification: 'INVALID', status: 'DISMISSED' } });
+    await auth.deleteAccount(s.ownerUser.id);
+    expect(await prisma.user.count({ where: { id: s.ownerUser.id } })).toBe(0);
+    expect(await prisma.report.count({ where: { id: r.id } })).toBe(1);
   });
 });

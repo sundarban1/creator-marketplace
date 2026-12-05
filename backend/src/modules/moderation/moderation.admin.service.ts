@@ -31,7 +31,7 @@ import {
 type Tx = Prisma.TransactionClient;
 type LockedReport = {
   id: string; status: ReportStatus; verification: ReportVerification; assignedToId: string | null;
-  reportedUserId: string | null; targetType: ReportTargetType; targetId: string; reporterId: string; reviewStartedAt: Date | null;
+  reportedUserId: string | null; targetType: ReportTargetType; targetId: string; reporterId: string | null; reviewStartedAt: Date | null;
 };
 
 const USER_SUMMARY = {
@@ -348,7 +348,8 @@ export const moderationAdminService = {
     });
     audit(adminId, id, AuditAction.REPORT_RESOLVED, { status: prev.status }, { status: 'RESOLVED' }, { note });
 
-    if (notifyReporter) {
+    // reporterId is null when the reporter has since deleted their account.
+    if (notifyReporter && prev.reporterId) {
       // Generic outcome only — never who, what action, or internal notes.
       const actioned = prev.status === 'ACTION_TAKEN';
       void notificationService.create({

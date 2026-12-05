@@ -234,9 +234,17 @@ export class AdminService {
   }
 
   async removeUser(userId: string) {
-    const deleted = await this.repo.deleteUser(userId);
+    const result = await this.repo.deleteUser(userId);
+    if (!result.deleted) {
+      // Evidence hold (moderation/evidenceHold.ts): deleting would cascade
+      // away reported content. Admins should suspend instead.
+      throw new AppError(
+        `This account can't be deleted: it has ${result.hold.openReports} open report(s) and ${result.hold.confirmedSerious} confirmed serious report(s). Its content is kept as evidence — suspend the account from Moderation instead.`,
+        HttpStatus.CONFLICT, true, { code: 'EVIDENCE_HOLD' },
+      );
+    }
     emitToUser(userId, 'session:revoked', { reason: 'deleted' });
-    return deleted;
+    return result;
   }
 
   // ── Settings ────────────────────────────────────────────────────────────────

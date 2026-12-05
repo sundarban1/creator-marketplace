@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Ban, ExternalLink, FileText, Flag, Globe, Mail, Scale, ShieldCheck, Undo2 } from 'lucide-react';
+import { Ban, Baby, ExternalLink, FileText, Flag, Globe, Mail, Scale, ShieldAlert, ShieldCheck, Undo2 } from 'lucide-react';
 import { useT } from '../i18n';
 import { useAsync } from '../lib/useAsync';
 import { blocksApi, SUPPORT_EMAIL, SUPPORT_WEBSITE, type BlockedUser } from '../api/safety';
@@ -57,6 +57,10 @@ export function SafetyCenterPage() {
             <Globe size={17} className="text-brand" />
             <span className="min-w-0"><span className="block text-[12px] text-ink-soft">{t('safety.website')}</span>kolab.com.np</span>
           </a>
+          <a className={`${link} sm:col-span-2`} href={`mailto:${SUPPORT_EMAIL}?subject=Child%20safety%20report`}>
+            <ShieldAlert size={17} className="text-brand" />
+            <span className="min-w-0"><span className="block text-[12px] text-ink-soft">{t('safety.childSafetyReport')}</span>{SUPPORT_EMAIL}</span>
+          </a>
         </div>
       </Card>
 
@@ -72,10 +76,11 @@ export function SafetyCenterPage() {
 
       <Card>
         <CardHeader title={t('safety.policiesTitle')} />
-        <div className="grid gap-1 sm:grid-cols-3">
+        <div className="grid gap-1 sm:grid-cols-2">
           <a className={link} href="/community-guidelines" target="_blank" rel="noreferrer"><ShieldCheck size={16} className="text-brand" />{t('safety.guidelines')}<ExternalLink size={12} className="ml-auto text-ink-soft" /></a>
           <a className={link} href="/terms" target="_blank" rel="noreferrer"><Scale size={16} className="text-brand" />{t('safety.terms')}<ExternalLink size={12} className="ml-auto text-ink-soft" /></a>
           <a className={link} href="/privacy" target="_blank" rel="noreferrer"><FileText size={16} className="text-brand" />{t('safety.privacy')}<ExternalLink size={12} className="ml-auto text-ink-soft" /></a>
+          <a className={link} href="/child-safety" target="_blank" rel="noreferrer"><Baby size={16} className="text-brand" />{t('safety.childSafety')}<ExternalLink size={12} className="ml-auto text-ink-soft" /></a>
         </div>
       </Card>
 

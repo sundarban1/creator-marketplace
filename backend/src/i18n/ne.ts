@@ -86,6 +86,7 @@ export const ne: BackendDict = {
     loggedOut:                         'सफलतापूर्वक लगआउट गरियो',
     accountDeactivated:                'खाता निष्क्रिय पारियो। पुनः सक्रिय गर्न जुनसुकै बेला लगइन गर्नुहोस्।',
     accountDeleted:                    'खाता स्थायी रूपमा मेटाइयो।',
+    accountDeletionUnderReview:        'तपाईंको खाता सुरक्षा समीक्षामा रहेकाले अहिले मेटाउन सकिँदैन। सहयोगका लागि info@kolab.com.np मा सम्पर्क गर्नुहोस्।',
     forgotPasswordGenericEmail:        'यदि त्यो इमेल दर्ता गरिएको छ भने, रिसेट कोड पठाइएको छ',
     forgotPasswordGenericPhone:        'यदि त्यो फोन नम्बर दर्ता गरिएको छ भने, रिसेट कोड पठाइएको छ',
     invalidOrExpiredCode:              'अमान्य वा म्याद सकिएको कोड',

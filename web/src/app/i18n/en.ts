@@ -3177,6 +3177,8 @@ export const en = {
     guidelines: "Community Guidelines",
     terms: "Terms of Use",
     privacy: "Privacy Policy",
+    childSafety: "Child Safety Standards",
+    childSafetyReport: "Report a child safety concern",
     howTitle: "How safety works on Kolab",
     howReport: "Report: use the ⋯ or flag button on a profile, event, competition, portfolio item or chat message. Reports are confidential.",
     howBlock: "Block: blocking someone hides their content from you and stops messages both ways, immediately. They aren’t told.",

@@ -86,6 +86,7 @@ export const en: BackendDict = {
     loggedOut:                         'Logged out successfully',
     accountDeactivated:                'Account deactivated. Log in at any time to reactivate.',
     accountDeleted:                    'Account permanently deleted.',
+    accountDeletionUnderReview:        'Your account can’t be deleted right now because it is part of an open safety review. Please contact info@kolab.com.np for help.',
     forgotPasswordGenericEmail:        'If that email is registered, a reset code has been sent',
     forgotPasswordGenericPhone:        'If that phone number is registered, a reset code has been sent',
     invalidOrExpiredCode:              'Invalid or expired code',

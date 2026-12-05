@@ -2220,7 +2220,9 @@ model BrandAnalytics {
 // report module is the first time a real reporting pipeline exists at all.
 model Report {
   id              String             @id @default(cuid())
-  reporterId      String
+  // Null once the reporter deletes their account — the report and its
+  // evidence stay (SetNull, not Cascade) so a deletion never destroys a case.
+  reporterId      String?
   targetType      ReportTargetType
   targetId        String
   // Owner of the reported content (resolved server-side at submission) — the
@@ -2250,7 +2252,7 @@ model Report {
   createdAt       DateTime           @default(now())
   updatedAt       DateTime           @default(now()) @updatedAt
 
-  reporter     User               @relation("ReportsFiled", fields: [reporterId], references: [id], onDelete: Cascade)
+  reporter     User?              @relation("ReportsFiled", fields: [reporterId], references: [id], onDelete: SetNull)
   reportedUser User?              @relation("ReportsAgainst", fields: [reportedUserId], references: [id], onDelete: SetNull)
   assignedTo   User?              @relation("ReportsAssigned", fields: [assignedToId], references: [id], onDelete: SetNull)
   actions      ModerationAction[]

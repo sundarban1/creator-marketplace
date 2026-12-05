@@ -62,6 +62,7 @@ export interface BackendDict {
     loggedOut: string;
     accountDeactivated: string;
     accountDeleted: string;
+    accountDeletionUnderReview: string;
     forgotPasswordGenericEmail: string;
     forgotPasswordGenericPhone: string;
     invalidOrExpiredCode: string;
