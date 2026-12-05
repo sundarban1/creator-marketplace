@@ -69,7 +69,6 @@ function ChildSafetyPageInner() {
         jsonLd: [organizationSchema(), webPageSchema({ path: PATH, title: SEO_TITLE, description: SEO_DESCRIPTION })],
       }}
       breadcrumb={[{ name: d.contentPage.home, path: '/' }, { name: 'Child Safety Standards', path: PATH }]}
-      eyebrow="Kolab Technologies Pvt. Ltd."
       heading="Child Safety Standards"
       intro="Kolab has zero tolerance for child sexual abuse and exploitation (CSAE). These standards explain what is prohibited, who must follow them, how to report a concern, and how we respond."
       related={[
