@@ -62,7 +62,16 @@ export function BulkCampaignDetailPage() {
         </div>
       </div>
 
-      {c.lastError && <p className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"><AlertTriangle size={15} className="mt-0.5 shrink-0" /> {c.lastError}</p>}
+      {c.lastError && (() => {
+        // Provider quota → auto-paused, resumes on its own: a notice, not an error.
+        const quota = c.status === 'PAUSED' && /^(DAILY|MONTHLY)_QUOTA_EXCEEDED:/.test(c.lastError);
+        const text = quota ? c.lastError.replace(/^[A-Z_]+:\s*/, '') : c.lastError;
+        return (
+          <p className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-sm ${quota ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-red-200 bg-red-50 text-red-700'}`}>
+            <AlertTriangle size={15} className="mt-0.5 shrink-0" /> {text}
+          </p>
+        );
+      })()}
       {c.status === 'SCHEDULED' && <p className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-800">Scheduled for {fmtDate(c.scheduledAt)}. The audience is resolved at that time.</p>}
 
       <div className={`${cardCls} p-5`}>

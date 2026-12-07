@@ -430,13 +430,13 @@ async function transition(id: string, from: BulkCampaignStatus[], data: Prisma.B
 }
 
 export async function pause(id: string, actor: Actor) {
-  await transition(id, ['QUEUED', 'PROCESSING'], { status: 'PAUSED', pausedAt: new Date() }, 'pause');
+  await transition(id, ['QUEUED', 'PROCESSING'], { status: 'PAUSED', pausedAt: new Date(), lastError: null }, 'pause');
   await audit(actor, 'BULK_CAMPAIGN_PAUSED', id, {});
   return getCampaign(id);
 }
 
 export async function resume(id: string, actor: Actor) {
-  await transition(id, ['PAUSED'], { status: 'QUEUED', pausedAt: null }, 'resume');
+  await transition(id, ['PAUSED'], { status: 'QUEUED', pausedAt: null, lastError: null }, 'resume');
   const c = await prisma.bulkCampaign.findUniqueOrThrow({ where: { id }, select: { channel: true } });
   await enqueueDispatch(c.channel, id);
   await audit(actor, 'BULK_CAMPAIGN_RESUMED', id, {});

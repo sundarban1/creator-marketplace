@@ -211,6 +211,10 @@ export async function sendEmailWithResult(params: {
       return { ok: true, provider, messageId: info.messageId ?? null };
     } catch (err) {
       const e = err as { responseCode?: number; code?: string; message?: string };
+      // AWS SES over SMTP: "454 Throttling failure: Daily message quota exceeded."
+      if (/daily message quota exceeded/i.test(e.message ?? '')) {
+        return { ok: false, provider, code: 'DAILY_QUOTA_EXCEEDED', message: e.message ?? 'Daily message quota exceeded', retryable: false, fatal: true };
+      }
       const permanent = typeof e.responseCode === 'number' && e.responseCode >= 500 && e.responseCode < 600;
       const auth = e.code === 'EAUTH';
       return {

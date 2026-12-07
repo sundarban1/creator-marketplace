@@ -4,7 +4,7 @@ import { checkPhone, evaluateRecipient, isValidEmail, normalizeEmail, type Recip
 import { ContentError, personalize, renderBulkEmail, sanitizeEmailBody, validateEmailBody, validateSubject } from './emailContent';
 import { unsubscribeToken, verifyUnsubscribeToken } from './unsubscribe';
 import { windowFor } from './rateLimiter';
-import { backoffMs } from './dispatcher';
+import { backoffMs, isQuotaCode, lastErrorCode } from './dispatcher';
 
 describe('SMS encoding', () => {
   it('plain ASCII is GSM-7, 160 per single SMS', () => {
@@ -192,5 +192,19 @@ describe('delivery pacing + retry policy', () => {
   });
   it('exponential backoff', () => {
     expect([1, 2, 3].map(backoffMs)).toEqual([30_000, 60_000, 120_000]);
+  });
+});
+
+describe('provider quota → auto-pause', () => {
+  it('recognises quota codes only', () => {
+    expect(isQuotaCode('DAILY_QUOTA_EXCEEDED')).toBe(true);
+    expect(isQuotaCode('MONTHLY_QUOTA_EXCEEDED')).toBe(true);
+    expect(isQuotaCode('INVALID_API_KEY')).toBe(false);
+    expect(isQuotaCode(null)).toBe(false);
+  });
+  it('reads the code from lastError', () => {
+    expect(lastErrorCode('DAILY_QUOTA_EXCEEDED: Daily email quota reached.')).toBe('DAILY_QUOTA_EXCEEDED');
+    expect(lastErrorCode('Could not render email')).toBeNull();
+    expect(lastErrorCode(null)).toBeNull();
   });
 });

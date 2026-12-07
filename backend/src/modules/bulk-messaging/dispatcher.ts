@@ -45,6 +45,21 @@ export const NON_RETRYABLE_CODES = [
   'VALIDATION_ERROR', 'INVALID_PARAMETER', 'MISSING_REQUIRED_FIELD', 'SMTP_REJECTED', 'PROVIDER_SUPPRESSED',
 ];
 
+/**
+ * Provider sending-quota errors. Unlike other fatal errors these fix
+ * themselves, so the campaign is PAUSED (not FAILED) with its unsent
+ * recipients left PENDING, and the sweep re-tries it after the probe interval:
+ * one send attempt — if the quota is still exhausted it simply pauses again.
+ * Re-sends reuse the same idempotency key, so nobody gets a duplicate.
+ */
+export const QUOTA_PROBE_MS: Record<string, number> = {
+  DAILY_QUOTA_EXCEEDED: 30 * 60_000,
+  MONTHLY_QUOTA_EXCEEDED: 6 * 60 * 60_000,
+};
+export const isQuotaCode = (code: string | null | undefined): boolean => !!code && code in QUOTA_PROBE_MS;
+/** Code at the head of a campaign's lastError ("CODE: message"), if any. */
+export const lastErrorCode = (lastError: string | null | undefined): string | null => lastError?.match(/^([A-Z_]+):/)?.[1] ?? null;
+
 export const backoffMs = (attempt: number) => 30_000 * 2 ** Math.max(0, attempt - 1); // 30s, 60s, 120s…
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -191,6 +206,18 @@ async function applyResult(c: BulkCampaign, r: Claimed, out: Awaited<ReturnType<
   if (res.fatal) {
     // Not this recipient's fault: put it back untouched and stop the campaign.
     await prisma.bulkCampaignRecipient.updateMany({ where: { id: r.id, status: 'SENDING' }, data: { status: 'PENDING', attemptCount: { decrement: 1 }, lockedAt: null } });
+    if (isQuotaCode(res.code)) {
+      const which = res.code === 'MONTHLY_QUOTA_EXCEEDED' ? 'Monthly' : 'Daily';
+      await prisma.bulkCampaign.updateMany({
+        where: { id: c.id, status: { in: [...ACTIVE_STATUSES] } },
+        data: {
+          status: 'PAUSED', pausedAt: now,
+          lastError: `${res.code}: ${which} email quota reached. Email delivery is paused and will resume automatically when sending capacity is available. (${errorMessage})`,
+        },
+      });
+      logger.warn({ event: 'bulk.campaign.quota_paused', campaignId: c.id, provider, code: res.code }, 'bulk campaign paused — provider sending quota reached');
+      return true;
+    }
     await prisma.bulkCampaign.updateMany({
       where: { id: c.id, status: { in: [...ACTIVE_STATUSES] } },
       data: { status: 'FAILED', lastError: `${res.code}: ${errorMessage}`, completedAt: now },
