@@ -5,6 +5,7 @@ import { env } from '../config/env';
 import { getCachedSettings } from '../utils/settingsCache';
 import { getRedis } from '../config/redis';
 import { logger } from '../config/logger';
+import prisma from '../prisma';
 
 // Same dev-vs-prod relaxation rationale as the other static limiters in
 // app.ts: a single dev's dashboard (React StrictMode double-invoking effects,
@@ -74,11 +75,35 @@ void getRedis().then((c) => {
 // per-request function for `limit`/`max`, not `windowMs`, so the window
 // itself can't be changed without recreating the limiter instance.
 
+// Super-admin email/password logins (web /admin) are exempt from the
+// IP-based "Too many attempts" lockout — owner decision 2026-12-07, so staff
+// sharing an office IP with testers/creators can't be locked out of the
+// dashboard. Only /api/auth/login with an email that belongs to an ADMIN
+// user is exempt (the body is already parsed — express.json runs first).
+// Trade-off: password guessing against admin emails is no longer throttled
+// here, so admin accounts must use strong, unique passwords; every failure
+// is still logged (AUTH_LOGIN_FAILED) and counted on users.failedLoginCount.
+async function isAdminPasswordLogin(req: Request): Promise<boolean> {
+  if (!req.originalUrl.startsWith('/api/auth/login')) return false;
+  const raw = (req.body as { email?: unknown } | undefined)?.email;
+  if (typeof raw !== 'string' || !raw.trim() || raw.length > 320) return false;
+  const candidates = [...new Set([raw, raw.trim().toLowerCase()])];
+  try {
+    const admin = await prisma.user.findFirst({ where: { email: { in: candidates }, role: 'ADMIN' }, select: { id: true } });
+    return !!admin;
+  } catch {
+    return false; // DB hiccup → keep the normal limit
+  }
+}
+
 // Strict limiter for authentication endpoints (brute-force protection)
 export const authLimiter = limiter({
   windowMs: 15 * 60 * 1000, // 15 minutes
   limit: async () => devFloor(await settingNumber('rateLimit.login.max', isProd ? 20 : 200), 200),
-  skip: () => settingEnabled('rateLimit.login.enabled').then((enabled) => !enabled),
+  skip: async (req: Request) => {
+    if (!(await settingEnabled('rateLimit.login.enabled'))) return true;
+    return isAdminPasswordLogin(req);
+  },
   message: { success: false, message: 'Too many attempts. Please try again in 15 minutes.' },
   standardHeaders: true,
   legacyHeaders: false,
