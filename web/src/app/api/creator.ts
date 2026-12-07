@@ -461,6 +461,10 @@ export function markNotificationRead(id: string): Promise<void> {
 export interface NotificationSettings {
   pushNotificationsEnabled: boolean;
   emailNotificationsEnabled: boolean;
+  /** Promotional bulk emails (also needs emailNotificationsEnabled). Service announcements ignore it. */
+  marketingEmailsEnabled: boolean;
+  /** Promotional bulk SMS. */
+  marketingSmsEnabled: boolean;
 }
 
 export function fetchNotificationSettings(signal?: AbortSignal): Promise<NotificationSettings> {

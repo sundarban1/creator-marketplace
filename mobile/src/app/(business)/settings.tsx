@@ -35,7 +35,7 @@ import { useAppColors, useIsDark } from '@/context/ThemeContext';
 import { readableOnSurface } from '@/utilities/color';
 import { businessService, type PaymentHistoryEntry } from '@/services/business';
 import type { ApiSocialAccount } from '@/lib/api';
-import { notificationService } from '@/services/notifications';
+import { notificationService, type NotificationSettings } from '@/services/notifications';
 import { authService } from '@/services/auth';
 import { profileService, type BusinessProfile } from '@/services/profile';
 import type { FacebookPageOption } from '@/services/creator';
@@ -118,12 +118,12 @@ function HintCard({ children }: { children: React.ReactNode }) {
   return <View style={[styles.hintCard, { backgroundColor: C.primaryLight }]}>{children}</View>;
 }
 
-type SwitchRowProps = { label: string; faIcon?: string; faIconColor?: string; iconNode?: ReactNode; sub?: string; value: boolean; onChange: () => void; isLast?: boolean };
-function SwitchRow({ label, faIcon, faIconColor, iconNode, sub, value, onChange, isLast = false }: SwitchRowProps) {
+type SwitchRowProps = { label: string; faIcon?: string; faIconColor?: string; iconNode?: ReactNode; sub?: string; value: boolean; onChange: () => void; isLast?: boolean; disabled?: boolean };
+function SwitchRow({ label, faIcon, faIconColor, iconNode, sub, value, onChange, isLast = false, disabled = false }: SwitchRowProps) {
   const C = useContext(ColorCtx);
   const iColor = faIconColor ?? C.brinjal1;
   return (
-    <View style={[styles.row, !isLast && { borderBottomWidth: 1, borderBottomColor: C.border }]}>
+    <View style={[styles.row, !isLast && { borderBottomWidth: 1, borderBottomColor: C.border }, disabled && { opacity: 0.55 }]}>
       {iconNode ? (
         <View style={styles.rowIconNode}>{iconNode}</View>
       ) : faIcon ? (
@@ -146,6 +146,7 @@ function SwitchRow({ label, faIcon, faIconColor, iconNode, sub, value, onChange,
       <Switch
         value={value}
         onValueChange={onChange}
+        disabled={disabled}
         // ON = solid dark green, white thumb (matches the business theme).
         trackColor={{ false: C.border, true: '#15803D' }}
         thumbColor={value ? '#FFFFFF' : '#ccc'}
@@ -355,6 +356,8 @@ export default function BusinessSettingsScreen() {
   // ── Section 3: Notifications ──
   const [pushNotifEnabled, setPushNotifEnabled] = useState(true);
   const [emailNotifEnabled, setEmailNotifEnabled] = useState(true);
+  const [marketingEmailsEnabled, setMarketingEmailsEnabled] = useState(true);
+  const [marketingSmsEnabled, setMarketingSmsEnabled] = useState(true);
 
   // ── Section 4: Payment ──
   const [paymentHistory, setPaymentHistory] = useState<PaymentHistoryEntry[]>([]);
@@ -698,9 +701,11 @@ export default function BusinessSettingsScreen() {
   }, [privacySettingsQuery.data]);
 
   const seededNotifRef = useRef(false);
-  function seedFromNotifSettings(s: { pushNotificationsEnabled: boolean; emailNotificationsEnabled: boolean }) {
+  function seedFromNotifSettings(s: NotificationSettings) {
     setPushNotifEnabled(s.pushNotificationsEnabled);
     setEmailNotifEnabled(s.emailNotificationsEnabled);
+    setMarketingEmailsEnabled(s.marketingEmailsEnabled ?? true);
+    setMarketingSmsEnabled(s.marketingSmsEnabled ?? true);
   }
   useEffect(() => {
     if (seededNotifRef.current || !notifSettingsQuery.data) return;
@@ -1715,12 +1720,35 @@ export default function BusinessSettingsScreen() {
               setEmailNotifEnabled(next);
               saveNotificationSettings({ emailNotificationsEnabled: next });
             }}
+          />
+          <SwitchRow
+            faIcon="bullhorn" faIconColor="#7C3AED"
+            label={t('businessSettings.marketingEmailsLabel')}
+            sub={emailNotifEnabled ? t('businessSettings.marketingEmailsSub') : t('businessSettings.marketingEmailsNeedsEmail')}
+            value={emailNotifEnabled && marketingEmailsEnabled}
+            disabled={!emailNotifEnabled}
+            onChange={() => {
+              const next = !marketingEmailsEnabled;
+              setMarketingEmailsEnabled(next);
+              saveNotificationSettings({ marketingEmailsEnabled: next });
+            }}
+          />
+          <SwitchRow
+            faIcon="sms" faIconColor="#16A34A"
+            label={t('businessSettings.marketingSmsLabel')}
+            sub={t('businessSettings.marketingSmsSub')}
+            value={marketingSmsEnabled}
+            onChange={() => {
+              const next = !marketingSmsEnabled;
+              setMarketingSmsEnabled(next);
+              saveNotificationSettings({ marketingSmsEnabled: next });
+            }}
             isLast
           />
         </Card>
 
         <HintCard>
-          <Text style={[styles.hintText, { color: C.brinjal1 }]}>{t('businessSettings.notifHint')}</Text>
+          <Text style={[styles.hintText, { color: C.brinjal1 }]}>{t('businessSettings.notifHint')} {t('businessSettings.marketingHint')}</Text>
         </HintCard>
       </>
     );
@@ -2124,7 +2152,7 @@ export default function BusinessSettingsScreen() {
 
   // ── Section: Notification Settings ─────────────────────────────
 
-  async function saveNotificationSettings(patch: { pushNotificationsEnabled?: boolean; emailNotificationsEnabled?: boolean }) {
+  async function saveNotificationSettings(patch: Partial<NotificationSettings>) {
     try {
       await notificationService.updateSettings(patch);
     } catch (e) {

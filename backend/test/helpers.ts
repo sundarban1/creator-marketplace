@@ -5,6 +5,7 @@ export const hasDb = !!process.env.TEST_DATABASE_URL;
 
 // Tables the escrow + Kolab Rewards flows touch, child-first for FK-safe truncation.
 const TABLES = [
+  'bulk_campaign_recipients', 'bulk_campaigns', 'communication_suppressions',
   'competition_payout_events', 'competition_payouts', 'competition_fundings',
   'competition_awards', 'competition_prizes', 'competition_stage_decisions', 'competition_submission_versions',
   'competition_submissions', 'competition_participants', 'competition_stages', 'competitions', 'moderation_actions', 'reports',

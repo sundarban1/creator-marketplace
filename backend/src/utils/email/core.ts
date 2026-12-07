@@ -130,6 +130,99 @@ export async function sendEmail(to: string, subject: string, html: string): Prom
   logger.error({ to, subject }, 'Email NOT sent — no email provider configured (set RESEND_API_KEY)');
 }
 
+// ── Tracked send (bulk messaging) ──────────────────────────────────────────────
+
+/** Which email path is live, in the order sendEmailWithResult() tries them. */
+export function emailProviderInUse(): 'resend' | 'smtp' | null {
+  if (env.RESEND_API_KEY) return 'resend';
+  return smtpHostInUse() ? 'smtp' : null;
+}
+
+export type EmailSendResult =
+  | { ok: true; provider: 'resend' | 'smtp'; messageId: string | null }
+  | {
+      ok: false;
+      provider: 'resend' | 'smtp' | null;
+      code: string;
+      message: string;
+      /** Worth retrying later (rate limit, outage, network). */
+      retryable: boolean;
+      /** Nothing else in the campaign can succeed either (bad key, no provider, quota). */
+      fatal: boolean;
+    };
+
+const RESEND_RETRYABLE = new Set(['rate_limit_exceeded', 'application_error', 'internal_server_error', 'concurrent_idempotent_requests']);
+const RESEND_FATAL = new Set(['missing_api_key', 'invalid_api_key', 'restricted_api_key', 'invalid_from_address', 'daily_quota_exceeded', 'monthly_quota_exceeded', 'invalid_access', 'security_error']);
+
+let resendClient: Resend | null = null;
+function getResend(): Resend {
+  resendClient ??= new Resend(env.RESEND_API_KEY);
+  return resendClient;
+}
+
+/**
+ * Like sendEmail(), but reports what happened instead of swallowing it, and
+ * passes through headers, tags and an idempotency key. Used by bulk messaging,
+ * which must track each recipient. Unlike sendEmail() it does NOT fall back
+ * from Resend to SMTP on a failure: a Resend error might still have been
+ * accepted, and a second provider could deliver the same message twice.
+ */
+export async function sendEmailWithResult(params: {
+  to: string;
+  subject: string;
+  html: string;
+  headers?: Record<string, string>;
+  tags?: Array<{ name: string; value: string }>;
+  idempotencyKey?: string;
+  /** Force a provider (default: whichever emailProviderInUse() picks). */
+  via?: 'resend' | 'smtp';
+  /** Override the From header — e.g. a dedicated bulk-sending subdomain. */
+  from?: string;
+}): Promise<EmailSendResult> {
+  const { to, subject, html } = params;
+  if (isPlaceholderEmail(to)) {
+    return { ok: false, provider: null, code: 'MISSING_EMAIL', message: 'Placeholder address', retryable: false, fatal: false };
+  }
+  const text = htmlToText(html);
+  const provider = params.via ?? emailProviderInUse();
+
+  if (provider === 'resend') {
+    if (!env.RESEND_API_KEY) return { ok: false, provider, code: 'NO_PROVIDER', message: 'RESEND_API_KEY is not set', retryable: false, fatal: true };
+    try {
+      const { data, error } = await getResend().emails.send(
+        { from: params.from ?? RESEND_FROM, to, subject, html, text, headers: params.headers, tags: params.tags },
+        params.idempotencyKey ? { idempotencyKey: params.idempotencyKey } : undefined,
+      );
+      if (!error) return { ok: true, provider, messageId: data?.id ?? null };
+      return {
+        ok: false, provider, code: error.name.toUpperCase(), message: error.message,
+        retryable: RESEND_RETRYABLE.has(error.name) || (error.statusCode ?? 0) >= 500,
+        fatal: RESEND_FATAL.has(error.name),
+      };
+    } catch (err) {
+      return { ok: false, provider, code: 'NETWORK_ERROR', message: err instanceof Error ? err.message : String(err), retryable: true, fatal: false };
+    }
+  }
+
+  const transporter = createTransporter();
+  if (provider === 'smtp' && transporter) {
+    try {
+      const info = await transporter.sendMail({ from: params.from ?? FROM, to, subject, html, text, headers: params.headers });
+      return { ok: true, provider, messageId: info.messageId ?? null };
+    } catch (err) {
+      const e = err as { responseCode?: number; code?: string; message?: string };
+      const permanent = typeof e.responseCode === 'number' && e.responseCode >= 500 && e.responseCode < 600;
+      const auth = e.code === 'EAUTH';
+      return {
+        ok: false, provider, code: auth ? 'SMTP_AUTH' : permanent ? 'SMTP_REJECTED' : 'SMTP_ERROR',
+        message: e.message ?? 'SMTP send failed', retryable: !permanent && !auth, fatal: auth,
+      };
+    }
+  }
+
+  return { ok: false, provider: null, code: 'NO_PROVIDER', message: 'No email provider configured (set RESEND_API_KEY)', retryable: false, fatal: true };
+}
+
 // ── Shared layout ──────────────────────────────────────────────────────────────
 
 const BASE_STYLE = `
@@ -148,7 +241,14 @@ const FOOTER_SOCIALS = [
   { label: 'TikTok',    url: 'https://www.tiktok.com/@kolab_nepal',    icon: `${FOOTER_WEBSITE}/email/tiktok.png` },
 ];
 
-export function wrapLayout(content: string): string {
+export type LayoutOptions = {
+  /** Replaces the default "You received this email because…" footer line —
+   *  bulk campaigns use it for their purpose line + unsubscribe link. HTML,
+   *  already escaped by the caller. */
+  footerNote?: string;
+};
+
+export function wrapLayout(content: string, opts: LayoutOptions = {}): string {
   return `
 <!DOCTYPE html>
 <html>
@@ -187,7 +287,7 @@ export function wrapLayout(content: string): string {
             </p>
             <p style="color:#9ca3af;font-size:12px;margin:0;">
               © 2026 Kolab Pvt. Ltd., Itahari, Nepal<br>
-              You received this email because you have an account on Kolab.
+              ${opts.footerNote ?? 'You received this email because you have an account on Kolab.'}
             </p>
           </td>
         </tr>

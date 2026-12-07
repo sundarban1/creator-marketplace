@@ -10,7 +10,7 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { useCreatorProfile } from '@/hooks/useCreatorProfile';
 import { STALE } from '@/lib/queryClient';
 import { creatorService, type ApiCreatorProfile, type ApiSocialAccount, type ProviderType } from '@/services/creator';
-import { notificationService } from '@/services/notifications';
+import { notificationService, type NotificationSettings } from '@/services/notifications';
 import { authService } from '@/services/auth';
 import { useLanguage } from '@/context/LanguageContext';
 import { legalService } from '@/services/legal';
@@ -194,12 +194,12 @@ function Divider() {
   return <View style={[styles.subDivider, { backgroundColor: C.border }]} />;
 }
 
-type SwitchRowProps = { label: string; faIcon?: string; faIconColor?: string; sub?: string; value: boolean; onChange: () => void; isLast?: boolean; solidOn?: boolean };
-function SwitchRow({ label, faIcon, faIconColor, sub, value, onChange, isLast = false, solidOn = false }: SwitchRowProps) {
+type SwitchRowProps = { label: string; faIcon?: string; faIconColor?: string; sub?: string; value: boolean; onChange: () => void; isLast?: boolean; disabled?: boolean; solidOn?: boolean };
+function SwitchRow({ label, faIcon, faIconColor, sub, value, onChange, isLast = false, disabled = false, solidOn = false }: SwitchRowProps) {
   const C = useContext(ColorCtx);
   const iColor = faIconColor ?? C.brinjal1;
   return (
-    <View style={[styles.row, !isLast && { borderBottomWidth: 1, borderBottomColor: C.border }]}>
+    <View style={[styles.row, !isLast && { borderBottomWidth: 1, borderBottomColor: C.border }, disabled && { opacity: 0.55 }]}>
       {faIcon ? (
         <View
           style={[
@@ -219,6 +219,7 @@ function SwitchRow({ label, faIcon, faIconColor, sub, value, onChange, isLast = 
       <Switch
         value={value}
         onValueChange={onChange}
+        disabled={disabled}
         // solidOn = ON shows a solid dark-brinjal track + white thumb.
         trackColor={{ false: C.border, true: solidOn ? C.brinjal2 : C.brinjal1 + '70' }}
         thumbColor={value ? (solidOn ? '#FFFFFF' : C.brinjal1) : '#ccc'}
@@ -345,22 +346,26 @@ export default function CreatorSettingsScreen() {
   // Notification settings (API-driven) — cache-first, seeded once
   const [pushNotifEnabled, setPushNotifEnabled] = useState(true);
   const [emailNotifEnabled, setEmailNotifEnabled] = useState(true);
+  const [marketingEmailsEnabled, setMarketingEmailsEnabled] = useState(true);
+  const [marketingSmsEnabled, setMarketingSmsEnabled] = useState(true);
   const notifSettingsQuery = useQuery({
     queryKey: ['notificationSettings'],
     queryFn: () => notificationService.getSettings(),
     staleTime: STALE.profile,
   });
   const seededNotifRef = useRef(false);
-  function seedFromNotifSettings(s: { pushNotificationsEnabled: boolean; emailNotificationsEnabled: boolean }) {
+  function seedFromNotifSettings(s: NotificationSettings) {
     setPushNotifEnabled(s.pushNotificationsEnabled);
     setEmailNotifEnabled(s.emailNotificationsEnabled);
+    setMarketingEmailsEnabled(s.marketingEmailsEnabled ?? true);
+    setMarketingSmsEnabled(s.marketingSmsEnabled ?? true);
   }
   useEffect(() => {
     if (seededNotifRef.current || !notifSettingsQuery.data) return;
     seededNotifRef.current = true;
     seedFromNotifSettings(notifSettingsQuery.data);
   }, [notifSettingsQuery.data]);
-  async function saveNotificationSettings(patch: { pushNotificationsEnabled?: boolean; emailNotificationsEnabled?: boolean }) {
+  async function saveNotificationSettings(patch: Partial<NotificationSettings>) {
     try {
       await notificationService.updateSettings(patch);
     } catch (e) {
@@ -1874,12 +1879,37 @@ export default function CreatorSettingsScreen() {
               setEmailNotifEnabled(next);
               saveNotificationSettings({ emailNotificationsEnabled: next });
             }}
+          />
+          <SwitchRow
+            faIcon="bullhorn" faIconColor="#7C3AED"
+            label={t('creatorSettings.marketingEmailsLabel')}
+            sub={emailNotifEnabled ? t('creatorSettings.marketingEmailsSub') : t('creatorSettings.marketingEmailsNeedsEmail')}
+            value={emailNotifEnabled && marketingEmailsEnabled}
+            disabled={!emailNotifEnabled}
+            solidOn
+            onChange={() => {
+              const next = !marketingEmailsEnabled;
+              setMarketingEmailsEnabled(next);
+              saveNotificationSettings({ marketingEmailsEnabled: next });
+            }}
+          />
+          <SwitchRow
+            faIcon="sms" faIconColor="#16A34A"
+            label={t('creatorSettings.marketingSmsLabel')}
+            sub={t('creatorSettings.marketingSmsSub')}
+            value={marketingSmsEnabled}
+            solidOn
+            onChange={() => {
+              const next = !marketingSmsEnabled;
+              setMarketingSmsEnabled(next);
+              saveNotificationSettings({ marketingSmsEnabled: next });
+            }}
             isLast
           />
         </Card>
 
         <View style={[styles.hintCard, { backgroundColor: C.primaryLight }]}>
-          <Text style={[styles.hintText, { color: C.brinjal1 }]}>{t('creatorSettings.notifHint')}</Text>
+          <Text style={[styles.hintText, { color: C.brinjal1 }]}>{t('creatorSettings.notifHint')} {t('creatorSettings.marketingHint')}</Text>
         </View>
       </>
     );

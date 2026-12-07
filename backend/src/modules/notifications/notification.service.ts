@@ -206,17 +206,18 @@ export const notificationService = {
   async getSettings(userId: string) {
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      select: { pushNotificationsEnabled: true, emailNotificationsEnabled: true },
+      select: { pushNotificationsEnabled: true, emailNotificationsEnabled: true, marketingEmailsEnabled: true, marketingSmsEnabled: true },
     });
     if (!user) throw new AppError(getDict().notification.userNotFound, HttpStatus.NOT_FOUND);
     return user;
   },
 
-  async updateSettings(userId: string, data: { pushNotificationsEnabled?: boolean; emailNotificationsEnabled?: boolean }) {
+  // marketing* = promotional Bulk Messaging opt-outs (email / SMS).
+  async updateSettings(userId: string, data: { pushNotificationsEnabled?: boolean; emailNotificationsEnabled?: boolean; marketingEmailsEnabled?: boolean; marketingSmsEnabled?: boolean }) {
     const user = await prisma.user.update({
       where: { id: userId },
       data,
-      select: { pushNotificationsEnabled: true, emailNotificationsEnabled: true },
+      select: { pushNotificationsEnabled: true, emailNotificationsEnabled: true, marketingEmailsEnabled: true, marketingSmsEnabled: true },
     });
     return user;
   },

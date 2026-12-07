@@ -78,6 +78,9 @@ const Payments = named(() => import('./pages/Payments'), 'Payments');
 const Proposals = named(() => import('./pages/Proposals'), 'Proposals');
 const Referrals = named(() => import('./pages/Referrals'), 'Referrals');
 const ModerationDashboard = named(() => import('./pages/moderation/ModerationDashboard'), 'ModerationDashboard');
+const BulkMessagingPage = named(() => import('./pages/bulk-messaging/BulkMessagingPage'), 'BulkMessagingPage');
+const BulkCampaignDetailPage = named(() => import('./pages/bulk-messaging/CampaignDetailPage'), 'BulkCampaignDetailPage');
+const UnsubscribePage = named(() => import('./pages/landing/UnsubscribePage'), 'UnsubscribePage');
 const ModerationReportDetail = named(() => import('./pages/moderation/ModerationReportDetail'), 'ModerationReportDetail');
 const Settings = named(() => import('./pages/Settings'), 'Settings');
 const ContactInfo = named(() => import('./pages/ContactInfo'), 'ContactInfo');
@@ -155,6 +158,7 @@ export default function App() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/trust-and-safety" element={<TrustSafetyPage />} />
           <Route path="/child-safety" element={<ChildSafetyPage />} />
+          <Route path="/unsubscribe" element={<UnsubscribePage />} />
           <Route path="/creator-marketplace-nepal" element={<CreatorMarketplaceNepalPage />} />
           <Route path="/content-creators" element={<ContentCreatorsPage />} />
           <Route path="/brands" element={<BrandsPage />} />
@@ -224,6 +228,8 @@ export default function App() {
                 <Route path="/admin/payments" element={<Payments />} />
                 <Route path="/admin/proposals" element={<Proposals />} />
                 <Route path="/admin/referrals" element={<Referrals />} />
+                <Route path="/admin/bulk-messaging" element={<BulkMessagingPage />} />
+                <Route path="/admin/bulk-messaging/campaigns/:id" element={<BulkCampaignDetailPage />} />
                 <Route path="/admin/moderation" element={<ModerationDashboard />} />
                 <Route path="/admin/moderation/reports/:id" element={<ModerationReportDetail />} />
                 <Route path="/admin/reports" element={<Navigate to="/admin/moderation" replace />} />

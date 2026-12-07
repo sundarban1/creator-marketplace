@@ -70,11 +70,14 @@ export class NotificationController {
 
   async updateSettings(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const { pushNotificationsEnabled, emailNotificationsEnabled } = req.body as {
-        pushNotificationsEnabled?: boolean;
-        emailNotificationsEnabled?: boolean;
-      };
-      const settings = await notificationService.updateSettings(req.user!.id, { pushNotificationsEnabled, emailNotificationsEnabled });
+      const body = req.body as Record<string, unknown>;
+      const flag = (k: string) => (typeof body[k] === 'boolean' ? (body[k] as boolean) : undefined);
+      const settings = await notificationService.updateSettings(req.user!.id, {
+        pushNotificationsEnabled: flag('pushNotificationsEnabled'),
+        emailNotificationsEnabled: flag('emailNotificationsEnabled'),
+        marketingEmailsEnabled: flag('marketingEmailsEnabled'),
+        marketingSmsEnabled: flag('marketingSmsEnabled'),
+      });
       res.json({ success: true, data: settings });
     } catch (err) { next(err); }
   }

@@ -8,22 +8,22 @@ datasource db {
 }
 
 model User {
-  id                        String                 @id @default(cuid())
-  email                     String                 @unique
+  id                        String                  @id @default(cuid())
+  email                     String                  @unique
   password                  String
   role                      Role
-  isEmailVerified           Boolean                @default(false)
+  isEmailVerified           Boolean                 @default(false)
   // True when `email` is a reserved non-routable placeholder (see
   // utils/placeholderEmail.ts) minted because Sign in with Apple withheld the
   // real address on a repeat authorization. Onboarding forces the user to add +
   // verify a real email; verifyEmailOtp clears this.
-  emailIsPlaceholder        Boolean                @default(false)
-  isPhoneVerified           Boolean                @default(false)
-  createdAt                 DateTime               @default(now())
-  updatedAt                 DateTime               @updatedAt
-  phone                     String?                @unique
-  isOnboarded               Boolean                @default(false)
-  isActive                  Boolean                @default(true)
+  emailIsPlaceholder        Boolean                 @default(false)
+  isPhoneVerified           Boolean                 @default(false)
+  createdAt                 DateTime                @default(now())
+  updatedAt                 DateTime                @updatedAt
+  phone                     String?                 @unique
+  isOnboarded               Boolean                 @default(false)
+  isActive                  Boolean                 @default(true)
   // Set only when an admin suspends this account (distinct from a user's own
   // self-deactivation, which also flips isActive false but leaves this null).
   // Login blocks outright when this is set; self-deactivated accounts still
@@ -40,49 +40,57 @@ model User {
   messagingRestrictedUntil  DateTime?
   // Declared date of birth from the pre-signup age gate. PRIVATE — never part
   // of any public/profile DTO; used only for the minimum-age check.
-  birthDate                 DateTime?              @db.Date
-  failedLoginCount          Int                    @default(0)
+  birthDate                 DateTime?               @db.Date
+  failedLoginCount          Int                     @default(0)
   lastFailedLoginAt         DateTime?
   // False for accounts created purely through a social provider (Apple/Google) —
   // they hold a random unusable password. Flips true once the user sets one via
   // password reset. Drives the "don't unlink your only login method" guard.
-  hasPassword               Boolean                @default(true)
+  hasPassword               Boolean                 @default(true)
   deviceId                  String?
   // Updated on socket connect/disconnect — drives the chat "Active now" / "Active Xm ago" status.
   lastSeenAt                DateTime?
   // Per-channel opt-out — checked before every push (notification.service.ts
   // sendExpoPush) and every transactional campaign email (campaign.service.ts).
   // Independent of each other; either can be off while the other stays on.
-  pushNotificationsEnabled  Boolean                @default(true)
-  emailNotificationsEnabled Boolean                @default(true)
+  pushNotificationsEnabled  Boolean                 @default(true)
+  emailNotificationsEnabled Boolean                 @default(true)
+  // Bulk Messaging (admin → users) opt-outs for PROMOTIONAL campaigns only.
+  // Opt-out model: true until the user unsubscribes (email footer link /
+  // settings). Service ANNOUNCEMENT campaigns ignore these but still honour
+  // hard suppressions (bounces/complaints, see CommunicationSuppression).
+  marketingEmailsEnabled    Boolean                 @default(true)
+  marketingSmsEnabled       Boolean                 @default(true)
   businessProfile           BusinessProfile?
   creatorProfile            CreatorProfile?
   issueReports              IssueReport[]
-  sentMessages              Message[]              @relation("MessageSender")
+  sentMessages              Message[]               @relation("MessageSender")
   notifications             Notification[]
   notificationDeliveries    NotificationDelivery[]
   otpVerifications          OtpVerification[]
   supportRequests           SupportRequest[]
-  reviewsGiven              Review[]               @relation("ReviewFrom")
-  reviewsReceived           Review[]               @relation("ReviewTo")
+  reviewsGiven              Review[]                @relation("ReviewFrom")
+  reviewsReceived           Review[]                @relation("ReviewTo")
   visitorMessages           VisitorMessage[]
-  blocksMade                Block[]                @relation("BlocksMade")
-  blocksReceived            Block[]                @relation("BlocksReceived")
+  blocksMade                Block[]                 @relation("BlocksMade")
+  blocksReceived            Block[]                 @relation("BlocksReceived")
   aiConversations           AiConversation[]
   sessions                  Session[]
   pushTokens                PushToken[]
-  reportsFiled              Report[]               @relation("ReportsFiled")
-  reportsAgainst            Report[]               @relation("ReportsAgainst")
-  reportsAssigned           Report[]               @relation("ReportsAssigned")
+  reportsFiled              Report[]                @relation("ReportsFiled")
+  reportsAgainst            Report[]                @relation("ReportsAgainst")
+  reportsAssigned           Report[]                @relation("ReportsAssigned")
   termsAcceptances          TermsAcceptance[]
   authAccounts              AuthAccount[]
   biometricCredentials      BiometricCredential[]
-  campaignReviews           CampaignReview[]       @relation("CampaignReviewActor")
+  campaignReviews           CampaignReview[]        @relation("CampaignReviewActor")
   // Share Opportunity analytics — the share whose link this account clicked
   // before registering (set once, never overwritten). Attribution only: no
   // reward or entitlement of any kind hangs off it. See OpportunityShare.
   signupShareId             String?
-  signupShare               OpportunityShare?      @relation("OpportunitySignups", fields: [signupShareId], references: [id], onDelete: SetNull)
+  signupShare               OpportunityShare?       @relation("OpportunitySignups", fields: [signupShareId], references: [id], onDelete: SetNull)
+  bulkCampaignsCreated      BulkCampaign[]          @relation("BulkCampaignCreator")
+  bulkCampaignRecipients    BulkCampaignRecipient[]
 
   @@index([role])
   @@index([signupShareId])
@@ -3970,6 +3978,8 @@ model RefundRequest {
   completedById     String?
   completedAt       DateTime?
   failedAt          DateTime?
+  // Provider API round-trip of the last attempt — feeds the ops latency stats.
+  latencyMs         Int?
   failureReason     String?
   attemptCount      Int       @default(0)
 
@@ -4004,4 +4014,180 @@ model RefundRequestEvent {
 
   @@index([refundRequestId, createdAt])
   @@map("refund_request_events")
+}
+
+// ============================================================================
+// Bulk Messaging — admin email/SMS campaigns to creators and businesses
+// ============================================================================
+// A BulkCampaign is created already resolved: the audience selection is
+// evaluated server-side at send time, every selected user becomes one
+// BulkCampaignRecipient row (eligible → PENDING, ineligible → EXCLUDED with a
+// reason in errorCode), and the rows — not the queue — are the source of truth
+// for delivery. Workers claim PENDING rows with FOR UPDATE SKIP LOCKED, so a
+// recipient is submitted to the provider at most once per attempt even with
+// several workers/instances. See modules/bulk-messaging.
+
+enum BulkMessageChannel {
+  EMAIL
+  SMS
+}
+
+// MARKETING respects the marketing opt-outs on User; ANNOUNCEMENT (essential
+// service/account information) doesn't, but both respect hard suppressions.
+enum BulkMessagePurpose {
+  ANNOUNCEMENT
+  MARKETING
+}
+
+// DRAFT (saved, not confirmed) → SCHEDULED (confirmed, waiting for
+// scheduledAt) → VALIDATING (prepare worker is materializing recipients) →
+// QUEUED → PROCESSING ⇄ PAUSED → COMPLETED | COMPLETED_WITH_ERRORS | FAILED;
+// CANCELLED from any non-final state.
+enum BulkCampaignStatus {
+  DRAFT
+  SCHEDULED
+  VALIDATING
+  QUEUED
+  PROCESSING
+  PAUSED
+  COMPLETED
+  COMPLETED_WITH_ERRORS
+  FAILED
+  CANCELLED
+}
+
+enum BulkRecipientType {
+  CREATOR
+  BUSINESS
+}
+
+// PENDING → SENDING → SENT (accepted by the provider) → DELIVERED / BOUNCED /
+// COMPLAINED (only from provider webhooks — Resend for email; the SMS gateways
+// expose no delivery reports, so SMS stops at SENT). FAILED = the provider
+// never accepted it. EXCLUDED = never queued (reason in errorCode).
+enum BulkRecipientStatus {
+  PENDING
+  SENDING
+  SENT
+  DELIVERED
+  BOUNCED
+  COMPLAINED
+  FAILED
+  EXCLUDED
+  CANCELLED
+}
+
+model BulkCampaign {
+  id              String                  @id @default(cuid())
+  title           String
+  channel         BulkMessageChannel
+  purpose         BulkMessagePurpose      @default(ANNOUNCEMENT)
+  subject         String?
+  // Email: sanitized body HTML (inserted into the shared layout at send time).
+  // SMS: the plain-text message.
+  content         String
+  // The selection spec as submitted (segments + filters + individual picks),
+  // kept for the campaign detail view; recipients are already materialized.
+  audienceFilters Json
+  // Which audiences were targeted, for the history list ("CREATOR"/"BUSINESS").
+  audienceTypes   BulkRecipientType[]
+  status          BulkCampaignStatus      @default(DRAFT)
+  smsEncoding     String?
+  smsSegments     Int?
+  totalSelected   Int                     @default(0)
+  totalRecipients Int                     @default(0)
+  excludedCount   Int                     @default(0)
+  sentCount       Int                     @default(0)
+  deliveredCount  Int                     @default(0)
+  bouncedCount    Int                     @default(0)
+  failedCount     Int                     @default(0)
+  pendingCount    Int                     @default(0)
+  // Set when processing stops on a campaign-wide problem (provider not
+  // configured, credentials rejected, out of credit) rather than a per-recipient one.
+  lastError       String?
+  // Client-generated per compose session: a double-click / timeout-retry of
+  // the same send returns the existing campaign instead of creating another.
+  idempotencyKey  String                  @unique
+  createdById     String?
+  createdBy       User?                   @relation("BulkCampaignCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+  // Confirm time. Segment ("all matching") selections are frozen to users who
+  // existed at this moment (or at scheduledAt for a scheduled send), even
+  // though recipients are materialized a moment later by the prepare worker.
+  confirmedAt     DateTime?
+  scheduledAt     DateTime?
+  preparedAt      DateTime?
+  pausedAt        DateTime?
+  startedAt       DateTime?
+  completedAt     DateTime?
+  cancelledAt     DateTime?
+  recipients      BulkCampaignRecipient[]
+
+  @@index([status])
+  @@index([status, scheduledAt])
+  @@index([createdAt(sort: Desc)])
+  @@map("bulk_campaigns")
+}
+
+model BulkCampaignRecipient {
+  id                String              @id @default(cuid())
+  campaignId        String
+  campaign          BulkCampaign        @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  userId            String?
+  user              User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  recipientType     BulkRecipientType
+  // Snapshots at send time — history stays accurate if the user later
+  // changes their name/email/phone or deletes the account.
+  name              String?
+  destination       String?
+  status            BulkRecipientStatus @default(PENDING)
+  provider          String?
+  providerMessageId String?
+  errorCode         String?
+  errorMessage      String?
+  attemptCount      Int                 @default(0)
+  nextAttemptAt     DateTime?
+  lockedAt          DateTime?
+  sentAt            DateTime?
+  deliveredAt       DateTime?
+  failedAt          DateTime?
+  // Provider API round-trip of the last attempt — feeds the ops latency stats.
+  latencyMs         Int?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@unique([campaignId, userId])
+  @@unique([campaignId, destination])
+  @@index([campaignId, status])
+  @@index([userId])
+  @@index([providerMessageId])
+  @@index([status])
+  @@index([sentAt])
+  @@map("bulk_campaign_recipients")
+}
+
+enum SuppressionReason {
+  BOUNCED
+  COMPLAINED
+  PROVIDER_SUPPRESSED
+  UNSUBSCRIBED
+  MANUAL
+}
+
+// Destination-level do-not-send list, shared by every bulk campaign. Bounces
+// and complaints land here from the Resend webhook; it is keyed by the
+// normalized address (lower-cased email / E.164 phone), not the user, so it
+// survives account changes.
+model CommunicationSuppression {
+  id          String             @id @default(cuid())
+  channel     BulkMessageChannel
+  destination String
+  reason      SuppressionReason
+  detail      String?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  @@unique([channel, destination])
+  @@map("communication_suppressions")
 }

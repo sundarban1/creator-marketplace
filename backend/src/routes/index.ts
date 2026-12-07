@@ -54,6 +54,7 @@ import pointsRoutes from '../modules/points/points.routes';
 import creditsRoutes from '../modules/credits/credits.routes';
 import meetupRoutes from '../modules/meetup/meetup.routes';
 import meetupAdminRoutes from '../modules/meetup/meetup.admin.routes';
+import { bulkMessagingAdminRoutes, bulkMessagingWebhookRoutes, communicationsRoutes } from '../modules/bulk-messaging/bulk-messaging.routes';
 import { competitionRoutes, competitionManageRoutes, competitionAdminRoutes, competitionPaymentCallbackRoutes } from '../modules/competition/competition.routes';
 
 export function registerApiRoutes(app: Express): void {
@@ -106,6 +107,9 @@ export function registerApiRoutes(app: Express): void {
   app.use('/api/admin/refunds', refundAdminRoutes);
   app.use('/api/admin/deadlines', deadlineAdminRoutes);
   app.use('/api/admin/competitions', competitionAdminRoutes);
+  app.use('/api/admin/bulk-messaging', bulkMessagingAdminRoutes);
+  app.use('/api/webhooks', bulkMessagingWebhookRoutes);
+  app.use('/api/communications', communicationsRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api/categories', categoryRoutes);
   app.use('/api/platforms', platformRoutes);

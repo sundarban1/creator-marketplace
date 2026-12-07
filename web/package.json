@@ -17,6 +17,7 @@
   "dependencies": {
     "@react-google-maps/api": "^2.20.8",
     "@sentry/react": "^10.69.0",
+    "@tiptap/extension-text-align": "^3.29.2",
     "@tiptap/pm": "^3.29.2",
     "@tiptap/react": "^3.29.2",
     "@tiptap/starter-kit": "^3.29.2",

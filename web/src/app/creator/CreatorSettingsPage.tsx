@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Globe, ShieldCheck, BadgeCheck, UserX, Trash2, Link2, User, Mail, Gift, LifeBuoy, Info, UsersRound } from 'lucide-react';
+import { Globe, ShieldCheck, BadgeCheck, UserX, Trash2, Link2, User, Mail, Gift, LifeBuoy, Info, UsersRound, Megaphone, MessageSquareText } from 'lucide-react';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { ChangePasswordModal } from '../auth/ChangePasswordModal';
 import { useAppLanguage, useT, type Lang } from '../i18n';
 import { useAsync } from '../lib/useAsync';
 import { isPhonePlaceholderEmail } from '../lib/identity';
 import { fetchAuthMethods, deactivateAccount, deleteAccount } from '../api/auth';
-import { fetchNotificationSettings, updateNotificationSettings, fetchCreatorFullProfile, updateCreatorProfile } from '../api/creator';
+import { fetchNotificationSettings, updateNotificationSettings, fetchCreatorFullProfile, updateCreatorProfile, type NotificationSettings } from '../api/creator';
 import { publishLive } from '../lib/liveUpdates';
 import { paths } from '../routes';
 import { DashPageHeader } from './dash-ui/DashPageHeader';
@@ -39,13 +39,14 @@ export function CreatorSettingsPage() {
   const methods = useAsync((s) => fetchAuthMethods(s), []);
   const notifSettings = useAsync((s) => fetchNotificationSettings(s), []);
   const creatorProfile = useAsync((s) => fetchCreatorFullProfile(s), []);
-  const [emailNotifOverride, setEmailNotifOverride] = useState<boolean | null>(null);
+  const [notifOverride, setNotifOverride] = useState<Partial<NotificationSettings>>({});
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
-  const emailNotif = emailNotifOverride ?? notifSettings.data?.emailNotificationsEnabled ?? null;
+  const notif = notifSettings.data ? { ...notifSettings.data, ...notifOverride } : null;
+  const emailNotif = notif?.emailNotificationsEnabled ?? null;
 
-  function toggleEmailNotif(next: boolean) {
-    setEmailNotifOverride(next);
-    updateNotificationSettings({ emailNotificationsEnabled: next }).catch(() => setEmailNotifOverride(!next));
+  function toggleNotif(key: keyof NotificationSettings, next: boolean) {
+    setNotifOverride((prev) => ({ ...prev, [key]: next }));
+    updateNotificationSettings({ [key]: next }).catch(() => setNotifOverride((prev) => ({ ...prev, [key]: !next })));
   }
 
   // How you provide services (Individual / Team) — mobile settings' provider
@@ -245,13 +246,30 @@ export function CreatorSettingsPage() {
         {notifSettings.loading || emailNotif === null ? (
           <Skeleton className="h-10 w-full" />
         ) : (
-          <DashListRow
-            icon={Mail}
-            tone="blue"
-            title={t('settings.emailNotifications')}
-            subtitle={t('settings.emailNotificationsHint')}
-            trailing={<Switch checked={emailNotif} onChange={toggleEmailNotif} label={t('settings.emailNotifications')} />}
-          />
+          <div className="divide-y divide-ink/[0.05]">
+            <DashListRow
+              icon={Mail}
+              tone="blue"
+              title={t('settings.emailNotifications')}
+              subtitle={t('settings.emailNotificationsHint')}
+              trailing={<Switch checked={emailNotif} onChange={(v) => toggleNotif('emailNotificationsEnabled', v)} label={t('settings.emailNotifications')} />}
+            />
+            <DashListRow
+              icon={Megaphone}
+              tone="violet"
+              title={t('settings.marketingEmails')}
+              subtitle={emailNotif ? t('settings.marketingEmailsHint') : t('settings.marketingEmailsNeedsEmail')}
+              trailing={<Switch checked={emailNotif && !!notif?.marketingEmailsEnabled} disabled={!emailNotif} onChange={(v) => toggleNotif('marketingEmailsEnabled', v)} label={t('settings.marketingEmails')} />}
+            />
+            <DashListRow
+              icon={MessageSquareText}
+              tone="green"
+              title={t('settings.marketingSms')}
+              subtitle={t('settings.marketingSmsHint')}
+              trailing={<Switch checked={!!notif?.marketingSmsEnabled} onChange={(v) => toggleNotif('marketingSmsEnabled', v)} label={t('settings.marketingSms')} />}
+            />
+            <p className="pt-3 text-[12px] text-ink-soft">{t('settings.marketingFootnote')}</p>
+          </div>
         )}
       </DashCard>
 

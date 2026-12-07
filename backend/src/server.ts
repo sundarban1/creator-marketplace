@@ -15,6 +15,8 @@ import { startResourceAlertsJob } from './jobs/resourceAlerts';
 import { startCompetitionLifecycleJob } from './jobs/competitionLifecycle';
 import { startSessionCleanupJob } from './jobs/cleanupSessions';
 import { startPushWorker, stopPushWorker } from './workers/pushWorker';
+import { startBulkMessagingWorkers, stopBulkMessagingWorkers } from './workers/bulkMessagingWorkers';
+import { startBulkMessagingSweep } from './jobs/bulkMessagingSweep';
 import { closeQueues } from './config/queue';
 
 const PORT = parseInt(env.PORT, 10);
@@ -43,6 +45,11 @@ export async function startServer(app: Express): Promise<void> {
     startCompetitionLifecycleJob();
     startSessionCleanupJob();
     startPushWorker();
+    // Bulk Messaging delivery: in this process only in inline mode; with
+    // BULK_WORKER_MODE=external the `worker:bulk` service does it. Without a
+    // queue Redis there is no worker service to rely on, so the sweep runs here.
+    if (env.BULK_WORKER_MODE === 'inline') startBulkMessagingWorkers('inline');
+    else if (!env.REDIS_QUEUE_URL) startBulkMessagingSweep();
 
     httpServer.listen(PORT, () => {
       logger.info(`Server running on http://localhost:${PORT}`);
@@ -62,7 +69,7 @@ async function shutdown(signal: string): Promise<void> {
   // Stop consuming/holding queue jobs before the DB closes so an in-flight push
   // job isn't killed mid-write; both are best-effort and never block exit long.
   await Promise.race([
-    Promise.all([stopPushWorker(), closeQueues()]),
+    Promise.all([stopPushWorker(), stopBulkMessagingWorkers()]).then(() => closeQueues()),
     new Promise((resolve) => setTimeout(resolve, 5_000)),
   ]);
   await prisma.$disconnect();

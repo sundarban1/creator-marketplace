@@ -27,6 +27,7 @@ import {
   ScrollText,
   History,
   ShieldCheck,
+  Send,
   CalendarDays,
   CalendarHeart,
   ClipboardCheck,
@@ -61,6 +62,7 @@ const navGroups: NavGroup[] = [
     label: 'Messaging',
     items: [
       { to: '/admin/conversations', label: 'Conversations', icon: MessageSquare },
+      { to: '/admin/bulk-messaging', label: 'Bulk Messaging', icon: Send },
     ],
   },
   {

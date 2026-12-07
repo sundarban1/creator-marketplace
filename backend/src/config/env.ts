@@ -37,6 +37,43 @@ const envSchema = z.object({
   // Resend (HTTP API) — preferred in production, since it isn't blocked by
   // Render's free-tier restriction on outbound SMTP ports.
   RESEND_API_KEY: z.string().optional(),
+  // Signing secret of the Resend webhook (whsec_…, Resend dashboard →
+  // Webhooks) pointed at POST /api/webhooks/resend. Without it the endpoint
+  // rejects every call, and bulk emails stay at "Sent" (never "Delivered" /
+  // "Bounced") because nothing reports delivery.
+  RESEND_WEBHOOK_SECRET: z.string().optional(),
+  // Public origin of THIS API (e.g. https://kolab-api.onrender.com). Optional:
+  // when set, promotional bulk emails carry a one-click List-Unsubscribe
+  // header (RFC 8058) that mail apps POST to directly; the in-body unsubscribe
+  // link (on FRONTEND_URL) works either way.
+  PUBLIC_API_URL: z.string().optional(),
+  // Bulk Messaging send pacing, per API instance. Resend's default account
+  // limit is 2 requests/second shared with OTP/transactional mail, so bulk
+  // stays below it by default.
+  BULK_EMAIL_RATE_PER_SEC: z.string().optional(),
+  // Provider selection for bulk sends (default: auto — Resend, else SMTP; SMS
+  // Pasal, else Sparrow). Changing provider needs no code change elsewhere.
+  BULK_EMAIL_PROVIDER: z.enum(['resend', 'smtp']).optional(),
+  BULK_SMS_PROVIDER: z.enum(['smspasal', 'sparrow']).optional(),
+  // From address for bulk email, ideally on a dedicated sending subdomain
+  // (e.g. "Kolab <news@mail.kolab.com.np>") so promotional reputation is kept
+  // apart from OTP/transactional mail. Must be verified in Resend (SPF/DKIM).
+  // Defaults to the transactional sender.
+  BULK_EMAIL_FROM: z.string().optional(),
+  // Where delivery runs. "inline" (default): the API process also runs the
+  // bulk workers — fine for the current single web service. "external": the
+  // API only enqueues; a separate `npm run worker:bulk` process (scalable to
+  // N instances) does all preparation, sending and webhook processing.
+  BULK_WORKER_MODE: z.enum(['inline', 'external']).default('inline'),
+  // Per-worker job concurrency per queue (global send RATE is enforced
+  // separately, across all workers, by BULK_*_RATE_PER_SEC).
+  BULK_EMAIL_CONCURRENCY: z.string().optional(),
+  BULK_SMS_CONCURRENCY: z.string().optional(),
+  BULK_BATCH_SIZE: z.string().optional(),
+  BULK_SMS_RATE_PER_SEC: z.string().optional(),
+  // Optional NPR price per SMS segment, from the gateway contract. When unset
+  // the composer shows no cost estimate (neither gateway exposes pricing).
+  SMS_COST_PER_SEGMENT_NPR: z.string().optional(),
   ADMIN_EMAIL:    z.string().optional(),
   // Comma-separated admin emails allowed to use competition MODERATION tools
   // (view private submissions, flag/suspend). Ordinary admins only get the

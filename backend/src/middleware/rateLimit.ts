@@ -193,6 +193,27 @@ export const reportSubmitLimiter = limiter({
   legacyHeaders: false,
 });
 
+// Admin Bulk Messaging — per admin. Confirming a campaign / retrying failed
+// messages is a deliberate, rare action; tests are more frequent but each one
+// is a real (billed) send.
+export const bulkConfirmLimiter = limiter({
+  windowMs: 60 * 60 * 1000,
+  limit: isProd ? 20 : 200,
+  keyGenerator: (req: Request) => `bulk-confirm:${req.user!.id}`,
+  message: { success: false, message: 'Too many campaigns sent in the last hour. Please wait before sending another.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+export const bulkTestLimiter = limiter({
+  windowMs: 60 * 60 * 1000,
+  limit: isProd ? 30 : 300,
+  keyGenerator: (req: Request) => `bulk-test:${req.user!.id}`,
+  message: { success: false, message: 'Too many test messages in the last hour. Please wait a little.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 // Messaging routes need a much higher ceiling for real-time chat
 const messagingLimiter = limiter({
   windowMs: 60 * 1000,

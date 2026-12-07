@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Globe, ShieldCheck, UserX, Trash2, Mail, Gift, LifeBuoy, Info, ChevronRight, BadgeCheck, Eye, Phone, Share2 } from 'lucide-react';
+import { Globe, ShieldCheck, UserX, Trash2, Mail, Gift, LifeBuoy, Info, ChevronRight, BadgeCheck, Eye, Phone, Share2, Megaphone, MessageSquareText } from 'lucide-react';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { ChangePasswordModal } from '../auth/ChangePasswordModal';
 import { useAppLanguage, useT, type Lang } from '../i18n';
 import { useAsync } from '../lib/useAsync';
 import { isPhonePlaceholderEmail } from '../lib/identity';
 import { fetchAuthMethods, deactivateAccount, deleteAccount } from '../api/auth';
-import { fetchNotificationSettings, updateNotificationSettings } from '../api/creator';
+import { fetchNotificationSettings, updateNotificationSettings, type NotificationSettings } from '../api/creator';
 import { fetchBusinessProfile, updateBusinessProfile } from '../api/business';
 import { paths } from '../routes';
 import { PageHeader } from '../ui/PageHeader';
@@ -33,11 +33,12 @@ export function AccountSettingsPage() {
   const methods = useAsync((s) => fetchAuthMethods(s), []);
   const notifSettings = useAsync((s) => fetchNotificationSettings(s), []);
   const bizProfile = useAsync((s) => fetchBusinessProfile(s), []);
-  const [emailNotifOverride, setEmailNotifOverride] = useState<boolean | null>(null);
+  const [notifOverride, setNotifOverride] = useState<Partial<NotificationSettings>>({});
   const [privacyOverride, setPrivacyOverride] = useState<Partial<Record<'showPublicProfile' | 'hideContactDetails' | 'hideSocialLinks', boolean>>>({});
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
 
-  const emailNotif = emailNotifOverride ?? notifSettings.data?.emailNotificationsEnabled ?? null;
+  const notif = notifSettings.data ? { ...notifSettings.data, ...notifOverride } : null;
+  const emailNotif = notif?.emailNotificationsEnabled ?? null;
   const privacy = bizProfile.data
     ? {
         showPublicProfile: privacyOverride.showPublicProfile ?? bizProfile.data.showPublicProfile,
@@ -46,9 +47,9 @@ export function AccountSettingsPage() {
       }
     : null;
 
-  function toggleEmailNotif(next: boolean) {
-    setEmailNotifOverride(next);
-    updateNotificationSettings({ emailNotificationsEnabled: next }).catch(() => setEmailNotifOverride(!next));
+  function toggleNotif(key: keyof NotificationSettings, next: boolean) {
+    setNotifOverride((prev) => ({ ...prev, [key]: next }));
+    updateNotificationSettings({ [key]: next }).catch(() => setNotifOverride((prev) => ({ ...prev, [key]: !next })));
   }
 
   function togglePrivacy(key: 'showPublicProfile' | 'hideContactDetails' | 'hideSocialLinks', next: boolean) {
@@ -139,7 +140,7 @@ export function AccountSettingsPage() {
         <CardHeader title={t('settings.notificationsHeading')} />
         {notifSettings.loading || emailNotif === null ? (
           <Skeleton className="h-6 w-full" />
-        ) : (
+        ) : (<>
           <div className="flex items-center justify-between gap-3">
             <span className="flex items-start gap-2 text-[14px] text-ink">
               <Mail size={16} className="mt-0.5 flex-shrink-0 text-ink-soft" />
@@ -148,9 +149,30 @@ export function AccountSettingsPage() {
                 <span className="mt-0.5 block text-[12px] font-normal text-ink-soft">{t('settings.emailNotificationsHint')}</span>
               </span>
             </span>
-            <Switch checked={emailNotif} onChange={toggleEmailNotif} label={t('settings.emailNotifications')} />
+            <Switch checked={emailNotif} onChange={(v) => toggleNotif('emailNotificationsEnabled', v)} label={t('settings.emailNotifications')} />
           </div>
-        )}
+          <div className="mt-4 flex items-center justify-between gap-3">
+            <span className="flex items-start gap-2 text-[14px] text-ink">
+              <Megaphone size={16} className="mt-0.5 flex-shrink-0 text-ink-soft" />
+              <span>
+                {t('settings.marketingEmails')}
+                <span className="mt-0.5 block text-[12px] font-normal text-ink-soft">{emailNotif ? t('settings.marketingEmailsHint') : t('settings.marketingEmailsNeedsEmail')}</span>
+              </span>
+            </span>
+            <Switch checked={emailNotif && !!notif?.marketingEmailsEnabled} disabled={!emailNotif} onChange={(v) => toggleNotif('marketingEmailsEnabled', v)} label={t('settings.marketingEmails')} />
+          </div>
+          <div className="mt-4 flex items-center justify-between gap-3">
+            <span className="flex items-start gap-2 text-[14px] text-ink">
+              <MessageSquareText size={16} className="mt-0.5 flex-shrink-0 text-ink-soft" />
+              <span>
+                {t('settings.marketingSms')}
+                <span className="mt-0.5 block text-[12px] font-normal text-ink-soft">{t('settings.marketingSmsHint')}</span>
+              </span>
+            </span>
+            <Switch checked={!!notif?.marketingSmsEnabled} onChange={(v) => toggleNotif('marketingSmsEnabled', v)} label={t('settings.marketingSms')} />
+          </div>
+          <p className="mt-4 text-[12px] text-ink-soft">{t('settings.marketingFootnote')}</p>
+        </>)}
       </Card>
 
       {/* Privacy */}

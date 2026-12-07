@@ -1221,6 +1221,85 @@ export interface ApiCompetitionEvidence {
   items: Array<{ participantId: string; creator: { fullName: string | null; username: string | null }; method: string; videoUrl: string | null; externalUrl: string | null; caption: string | null; version: number; submittedAt: string }>;
 }
 
+// ── Bulk Messaging (admin) — mirrors backend modules/bulk-messaging ───────────
+export type BulkChannel = 'EMAIL' | 'SMS';
+export type BulkPurpose = 'ANNOUNCEMENT' | 'MARKETING';
+export type BulkAudienceType = 'CREATOR' | 'BUSINESS';
+export type BulkFilters = {
+  q?: string;
+  accountStatus?: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED' | 'ALL';
+  province?: string; district?: string; city?: string;
+  createdFrom?: string; createdTo?: string;
+  verified?: 'yes' | 'no'; onboarded?: 'yes' | 'no'; hasEmail?: 'yes' | 'no'; hasPhone?: 'yes' | 'no';
+  categories?: string[];
+  providerType?: 'INDIVIDUAL' | 'TEAM' | 'AGENCY';
+  representingType?: 'ORGANIZATION' | 'INDIVIDUAL';
+  organizationType?: string;
+  marketplaceVisible?: 'yes' | 'no';
+};
+export type BulkAudience = {
+  segments: Array<{ type: BulkAudienceType; filters: BulkFilters }>;
+  includeUserIds: string[];
+  excludeUserIds: string[];
+};
+export type BulkCompose = { channel: BulkChannel; purpose: BulkPurpose; title?: string; subject?: string; content: string };
+export type BulkCampaignStatus = 'DRAFT' | 'SCHEDULED' | 'VALIDATING' | 'QUEUED' | 'PROCESSING' | 'PAUSED' | 'COMPLETED' | 'COMPLETED_WITH_ERRORS' | 'FAILED' | 'CANCELLED';
+export type BulkRecipientStatus = 'PENDING' | 'SENDING' | 'SENT' | 'DELIVERED' | 'BOUNCED' | 'COMPLAINED' | 'FAILED' | 'EXCLUDED' | 'CANCELLED';
+export interface BulkOptions {
+  provinces: string[]; districts: string[]; cities: string[];
+  creatorCategories: string[]; businessCategories: string[]; organizationTypes: string[];
+  capabilities: {
+    email: { provider: string; reportsDelivery: boolean } | null;
+    sms: { provider: string; reportsDelivery: boolean } | null;
+    smsCostPerSegment: number | null;
+    smsMaxSegments: number;
+  };
+}
+export interface BulkRecipientRow {
+  id: string; type: BulkAudienceType; name: string | null; email: string | null; emailVerified: boolean;
+  phone: string | null; phoneVerified: boolean; status: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED';
+  location: string | null; verified: boolean; marketingEmailsEnabled: boolean; marketingSmsEnabled: boolean;
+  createdAt: string; inSegment: boolean;
+}
+export interface BulkValidation {
+  summary: { totalSelected: number; valid: number; validCreators: number; validBusinesses: number; excluded: number; byReason: Record<string, number> };
+  reasonLabels: Record<string, string>;
+  exclusions: { items: Array<{ userId: string; name: string | null; type: BulkAudienceType; destination: string | null; reason: string; reasonLabel: string }>; pagination: ModPagination };
+  sms: { encoding: 'GSM-7' | 'UCS-2'; characters: number; segments: number; totalSegments: number; estimatedCostNpr: number | null } | null;
+  provider: { name: string; reportsDelivery: boolean } | null;
+}
+export interface BulkCampaignRow {
+  id: string; title: string; channel: BulkChannel; purpose: BulkPurpose; subject: string | null; status: BulkCampaignStatus;
+  audienceTypes: BulkAudienceType[]; totalSelected: number; totalRecipients: number; excludedCount: number;
+  sentCount: number; deliveredCount: number; bouncedCount: number; failedCount: number; pendingCount: number;
+  smsSegments: number | null; lastError: string | null;
+  createdAt: string; confirmedAt: string | null; scheduledAt: string | null; startedAt: string | null; completedAt: string | null;
+  createdBy: { id: string; email: string } | null;
+  content?: string; audienceFilters?: BulkAudience;
+}
+export interface BulkCampaignDetail extends BulkCampaignRow {
+  content: string; audienceFilters: BulkAudience; smsEncoding: string | null; pausedAt: string | null; cancelledAt: string | null;
+  breakdown: Partial<Record<BulkRecipientStatus, number>>;
+  errors: Array<{ code: string; label: string; count: number }>;
+  retryableFailed: number; avgLatencyMs: number | null; maxLatencyMs: number | null;
+  deliveryTracking: boolean; smsSegmentsSent: number | null; smsCostNpr: number | null;
+}
+export interface BulkDeliveryRow {
+  id: string; userId: string | null; recipientType: BulkAudienceType; name: string | null; destination: string | null;
+  status: BulkRecipientStatus; provider: string | null; providerMessageId: string | null; errorCode: string | null; errorMessage: string | null;
+  attemptCount: number; nextAttemptAt: string | null; sentAt: string | null; deliveredAt: string | null; failedAt: string | null; latencyMs: number | null;
+}
+type BulkChannelStats = { sent: number; delivered: number; bounced: number; complained: number; failed: number; avgLatencyMs: number | null; p95LatencyMs: number | null; retried: number; extraAttempts: number };
+export interface BulkOps {
+  mode: 'inline' | 'external'; queueEnabled: boolean;
+  queues: Record<string, Record<string, number> | null>;
+  workers: Array<{ id: string; host: string; pid: number; mode: string; startedAt: string; rssMb: number; at: string }>;
+  activeCampaigns: number; backlog: Record<string, number>;
+  providers: { email: { name: string; reportsDelivery: boolean; ratePerSec: number; webhookConfigured: boolean } | null; sms: { name: string; reportsDelivery: boolean; ratePerSec: number } | null };
+  last24h: Record<BulkChannel, BulkChannelStats>;
+  last7d: Record<BulkChannel, BulkChannelStats> & { emailBounceRate: number | null; emailComplaintRate: number | null; smsSegments: number; smsCostNpr: number | null };
+}
+
 async function request<T>(
   method:  string,
   path:    string,
@@ -1360,6 +1439,11 @@ export interface PublicBusinessLite {
 }
 
 export const api = {
+  // Public — signed unsubscribe links from promotional bulk emails.
+  communications: {
+    unsubscribe: (body: { u: string; c: 'email' | 'sms'; t: string; resubscribe?: boolean }) =>
+      request<{ channel: BulkChannel; subscribed: boolean }>('POST', '/api/communications/unsubscribe', body),
+  },
   auth: {
     login: (email: string, password: string) =>
       request<{ accessToken: string; refreshToken: string; user: Omit<StoredUser, 'name'> & { role: string } }>(
@@ -1430,6 +1514,35 @@ export const api = {
       events: (params: Record<string, string | number | undefined>) =>
         request<{ items: ApiModerationEvent[]; pagination: ModPagination }>('GET', '/api/admin/moderation/events', undefined, params),
       reviewEvent: (id: string, note?: string) => request<unknown>('POST', `/api/admin/moderation/events/${id}/review`, { note }),
+    },
+
+    bulkMessaging: {
+      options: () => request<BulkOptions>('GET', '/api/admin/bulk-messaging/options'),
+      searchRecipients: (body: { type: BulkAudienceType | 'ALL'; filters: BulkFilters; page: number; limit: number; sort?: string; audience?: BulkAudience }) =>
+        request<{ items: BulkRecipientRow[]; pagination: ModPagination }>('POST', '/api/admin/bulk-messaging/recipients/search', body),
+      audienceSummary: (audience: BulkAudience) =>
+        request<{ total: number; creators: number; businesses: number }>('POST', '/api/admin/bulk-messaging/audience/summary', { audience }),
+      validate: (body: { channel: BulkChannel; purpose: BulkPurpose; audience: BulkAudience; content?: string; exclusionsPage?: number; exclusionReason?: string }) =>
+        request<BulkValidation>('POST', '/api/admin/bulk-messaging/validate', body),
+      preview: (body: { purpose: BulkPurpose; subject: string; content: string }) =>
+        request<{ subject: string; html: string; sampleName: string }>('POST', '/api/admin/bulk-messaging/preview', body),
+      test: (body: BulkCompose & { to?: string }) =>
+        request<{ to: string; provider: string; messageId: string | null; segments?: number }>('POST', '/api/admin/bulk-messaging/test', body),
+      saveDraft: (body: BulkCompose & { id?: string; audience: BulkAudience }) =>
+        request<BulkCampaignRow>('POST', '/api/admin/bulk-messaging/drafts', body),
+      deleteDraft: (id: string) => request<null>('DELETE', `/api/admin/bulk-messaging/drafts/${id}`),
+      confirm: (body: BulkCompose & { idempotencyKey: string; audience: BulkAudience; draftId?: string; scheduledAt?: string | null }) =>
+        request<{ campaign: BulkCampaignRow; duplicate: boolean }>('POST', '/api/admin/bulk-messaging/campaigns', body),
+      campaigns: (params: Record<string, string | number | undefined>) =>
+        request<{ items: BulkCampaignRow[]; pagination: ModPagination }>('GET', '/api/admin/bulk-messaging/campaigns', undefined, params),
+      campaign: (id: string) => request<BulkCampaignDetail>('GET', `/api/admin/bulk-messaging/campaigns/${id}`),
+      recipients: (id: string, params: Record<string, string | number | undefined>) =>
+        request<{ items: BulkDeliveryRow[]; pagination: ModPagination }>('GET', `/api/admin/bulk-messaging/campaigns/${id}/recipients`, undefined, params),
+      pause: (id: string) => request<BulkCampaignDetail>('POST', `/api/admin/bulk-messaging/campaigns/${id}/pause`, {}),
+      resume: (id: string) => request<BulkCampaignDetail>('POST', `/api/admin/bulk-messaging/campaigns/${id}/resume`, {}),
+      cancel: (id: string) => request<BulkCampaignDetail>('POST', `/api/admin/bulk-messaging/campaigns/${id}/cancel`, {}),
+      retryFailed: (id: string) => request<{ requeued: number; skipped: number }>('POST', `/api/admin/bulk-messaging/campaigns/${id}/retry-failed`, {}),
+      ops: () => request<BulkOps>('GET', '/api/admin/bulk-messaging/ops'),
     },
 
     competitions: (params: { status?: string; flagged?: 'true'; review?: 'pending'; q?: string; page?: number }) =>

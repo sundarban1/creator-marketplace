@@ -1,4 +1,4 @@
-import { Queue } from 'bullmq';
+import { Queue, type DefaultJobOptions } from 'bullmq';
 import IORedis from 'ioredis';
 import { env } from './env';
 import { logger } from './logger';
@@ -25,9 +25,42 @@ export function createQueueConnection(): IORedis | null {
 
 export const QUEUE_NAMES = {
   push: 'push-notifications',
+  // Bulk Messaging — one queue per stage so a slow/failing provider on one
+  // channel never backs up the others. Jobs carry only ids; recipient and
+  // delivery state lives in Postgres (modules/bulk-messaging).
+  bulkPrepare: 'bulk-prepare',
+  bulkEmail: 'bulk-email',
+  bulkSms: 'bulk-sms',
+  bulkWebhooks: 'bulk-webhooks',
+  // Jobs that exhausted their retries, kept for inspection/replay.
+  bulkDeadLetter: 'bulk-dead-letter',
 } as const;
 
+export type BulkQueueName = 'bulkPrepare' | 'bulkEmail' | 'bulkSms' | 'bulkWebhooks' | 'bulkDeadLetter';
+
 let pushQueue: Queue | null = null;
+const bulkQueues = new Map<BulkQueueName, Queue>();
+
+const BULK_JOB_DEFAULTS: Record<BulkQueueName, DefaultJobOptions> = {
+  bulkPrepare: { attempts: 5, backoff: { type: 'exponential', delay: 15_000 }, removeOnComplete: { count: 500 }, removeOnFail: { count: 1000 } },
+  bulkEmail: { attempts: 3, backoff: { type: 'exponential', delay: 10_000 }, removeOnComplete: { count: 1000 }, removeOnFail: { count: 1000 } },
+  bulkSms: { attempts: 3, backoff: { type: 'exponential', delay: 10_000 }, removeOnComplete: { count: 1000 }, removeOnFail: { count: 1000 } },
+  bulkWebhooks: { attempts: 8, backoff: { type: 'exponential', delay: 5_000 }, removeOnComplete: { count: 2000 }, removeOnFail: { count: 2000 } },
+  // Bounded: the newest 5000 dead jobs (and 30 days) are kept.
+  bulkDeadLetter: { attempts: 1, removeOnComplete: { count: 5000, age: 30 * 86_400 }, removeOnFail: { count: 5000, age: 30 * 86_400 } },
+};
+
+/** Lazily-created Bulk Messaging queue. Null when REDIS_QUEUE_URL is unset. */
+export function getBulkQueue(name: BulkQueueName): Queue | null {
+  if (!env.REDIS_QUEUE_URL) return null;
+  const existing = bulkQueues.get(name);
+  if (existing) return existing;
+  const connection = createQueueConnection();
+  if (!connection) return null;
+  const q = new Queue(QUEUE_NAMES[name], { connection, defaultJobOptions: BULK_JOB_DEFAULTS[name] });
+  bulkQueues.set(name, q);
+  return q;
+}
 
 /** Lazily-created push-notification queue. Null when REDIS_QUEUE_URL is unset. */
 export function getPushQueue(): Queue | null {
@@ -53,4 +86,6 @@ export async function closeQueues(): Promise<void> {
     await pushQueue.close().catch(() => {});
     pushQueue = null;
   }
+  await Promise.all([...bulkQueues.values()].map((q) => q.close().catch(() => {})));
+  bulkQueues.clear();
 }
