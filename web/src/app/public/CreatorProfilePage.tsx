@@ -254,7 +254,8 @@ export function CreatorProfilePage() {
 
         {(creator.portfolioItems.length > 0 || creator.portfolioLinks.length > 0) && (
           <DetailSection title={t('public.portfolioHeading')}>
-            <PortfolioGrid items={creator.portfolioItems} links={creator.portfolioLinks} />
+            {/* Info only, like social accounts above — no outbound portfolio links. */}
+            <PortfolioGrid items={creator.portfolioItems} links={creator.portfolioLinks} outboundLinks={false} />
           </DetailSection>
         )}
 

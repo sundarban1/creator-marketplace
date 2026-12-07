@@ -25,7 +25,19 @@ export interface PortfolioGridLink {
  * items that are just an external link (no uploaded media) still open in a
  * new tab, same as the plain portfolioLinks list.
  */
-export function PortfolioGrid({ items, links, reportable = false }: { items: PortfolioGridItem[]; links: PortfolioGridLink[]; reportable?: boolean }) {
+export function PortfolioGrid({
+  items,
+  links,
+  reportable = false,
+  outboundLinks = true,
+}: {
+  items: PortfolioGridItem[];
+  links: PortfolioGridLink[];
+  reportable?: boolean;
+  /** false on the public (signed-out-reachable) profile: link tiles render as
+   *  info only — no href to the creator's external pages, same as social accounts. */
+  outboundLinks?: boolean;
+}) {
   const t = useT();
   const [active, setActive] = useState<PortfolioGridItem | null>(null);
   const [reportId, setReportId] = useState<string | null>(null);
@@ -70,6 +82,16 @@ export function PortfolioGrid({ items, links, reportable = false }: { items: Por
               {p.externalUrl && <PlatformBadge url={p.externalUrl} />}
               {title && <p className="truncate p-2 text-[12px] font-medium text-ink">{title}</p>}
             </button>
+          ) : p.externalUrl && !outboundLinks ? (
+            <div key={p.id} className="overflow-hidden rounded-xl border border-line bg-surface">
+              <span className="block aspect-square w-full overflow-hidden">
+                <LinkThumb url={p.externalUrl} />
+              </span>
+              <span className="block p-2">
+                {title && <span className="block truncate text-[12px] font-medium text-ink">{title}</span>}
+                {platformLabel && <span className="block truncate text-[11px] text-ink-soft">{platformLabel}</span>}
+              </span>
+            </div>
           ) : p.externalUrl ? (
             <a
               key={p.id}
@@ -113,13 +135,15 @@ export function PortfolioGrid({ items, links, reportable = false }: { items: Por
         })}
         {links.map((l) => {
           const lp = detectLinkPlatform(l.url);
+          const Row = outboundLinks ? 'a' : 'div';
+          const linkProps = outboundLinks
+            ? { href: l.url, target: '_blank', rel: 'noreferrer nofollow' }
+            : {};
           return (
-          <a
+          <Row
             key={l.id}
-            href={l.url}
-            target="_blank"
-            rel="noreferrer nofollow"
-            className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface p-3 text-[13px] font-medium text-ink transition-colors hover:border-violet/30"
+            {...linkProps}
+            className={`flex items-center justify-between gap-2 rounded-xl border border-line bg-surface p-3 text-[13px] font-medium text-ink ${outboundLinks ? 'transition-colors hover:border-violet/30' : ''}`}
           >
             <span className="flex min-w-0 items-center gap-2">
               <span
@@ -130,8 +154,8 @@ export function PortfolioGrid({ items, links, reportable = false }: { items: Por
               </span>
               <span className="truncate">{l.label}</span>
             </span>
-            <ExternalLink size={13} className="flex-shrink-0 text-ink-soft" />
-          </a>
+            {outboundLinks && <ExternalLink size={13} className="flex-shrink-0 text-ink-soft" />}
+          </Row>
           );
         })}
       </div>
