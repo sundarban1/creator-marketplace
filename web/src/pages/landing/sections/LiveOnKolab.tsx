@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BadgeCheck, CalendarClock, Loader2, MapPin, RotateCw, Users } from 'lucide-react';
+import { BadgeCheck, CalendarClock, Loader2, MapPin, RotateCw, Trophy, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { fadeUp, stagger, VP } from '../lib/motion';
 import { SECTION_IDS } from '../constants';
@@ -13,8 +13,9 @@ import type { EventCard as EventCardData } from '../../../app/api/publicMarketpl
 import type { PublicCreatorLite, PublicBusinessLite } from '../../../lib/api';
 import type { CategoryMeta } from '../../../app/public/categoryLookup';
 import { platformMeta } from '../../../app/ui/PlatformIcon';
+import { fetchCompetitions, type CompetitionCard as CompetitionCardData } from '../../../app/api/competitions';
 
-export type LiveTab = 'opportunities' | 'creators' | 'businesses';
+export type LiveTab = 'opportunities' | 'competitions' | 'creators' | 'businesses';
 type Tab = LiveTab;
 
 // Other sections (the hero CTAs) jump here with a specific tab pre-selected by
@@ -50,6 +51,27 @@ export function LiveOnKolab({ events, eventsStatus, onRetryEvents, creators, bus
   }, []);
   const copy = d.liveOnKolab;
   const sessionRole = useLandingSession();
+
+  // Live competitions (public discover endpoint) — fetched the first time the
+  // tab is opened, so the landing page doesn't pay for it up front.
+  const [competitions, setCompetitions] = useState<CompetitionCardData[] | null>(null);
+  const [competitionsStatus, setCompetitionsStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [competitionsAttempt, setCompetitionsAttempt] = useState(0);
+  const competitionsWanted = tab === 'competitions' || competitionsAttempt > 0;
+  useEffect(() => {
+    if (!competitionsWanted) return;
+    let cancelled = false;
+    fetchCompetitions({ tab: 'open', limit: 4 })
+      .then((r) => { if (!cancelled) { setCompetitions(r.items); setCompetitionsStatus('ready'); } })
+      .catch(() => { if (!cancelled) setCompetitionsStatus('error'); });
+    return () => { cancelled = true; };
+  }, [competitionsWanted, competitionsAttempt]);
+  const retryCompetitions = () => {
+    setCompetitionsStatus('loading');
+    setCompetitionsAttempt((n) => n + 1);
+  };
+  const competitionsView: 'loading' | 'error' | 'empty' | 'list' =
+    competitions?.length ? 'list' : competitionsStatus === 'ready' ? 'empty' : competitionsStatus;
 
   // Real events only — an empty list shows the "coming soon" state, never
   // placeholder cards.
@@ -131,6 +153,13 @@ export function LiveOnKolab({ events, eventsStatus, onRetryEvents, creators, bus
 
   const TAB_META: Record<Tab, { label: string; to: string; cta: string }> = {
     opportunities: { label: copy.tabs.opportunities, to: '/events', cta: d.events.cta },
+    // Browsing all competitions is in-app; signed-out visitors are sent to
+    // log in first by the route guard and land back on the list.
+    competitions: {
+      label: copy.tabs.competitions,
+      to: sessionRole === 'BUSINESS' ? '/business/competitions' : '/creator/competitions',
+      cta: copy.competitionsCta,
+    },
     creators: { label: copy.tabs.creators, to: '/creators/search', cta: d.marketplace.creators.cta },
     businesses: { label: copy.tabs.businesses, to: '/businesses', cta: d.marketplace.businesses.cta },
   };
@@ -278,6 +307,97 @@ export function LiveOnKolab({ events, eventsStatus, onRetryEvents, creators, bus
             </motion.div>
           )}
 
+          {tab === 'competitions' && competitionsView !== 'list' && (
+            <motion.div
+              key={`competitions-${competitionsView}`}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.35 }}
+              className="mt-12"
+            >
+              {competitionsView === 'loading' && (
+                <div role="status" className="flex min-h-[218px] items-center justify-center gap-2 text-[15px] text-lp-fg/70">
+                  <Loader2 size={18} className="animate-spin" aria-hidden />
+                  {copy.competitionsLoading}
+                </div>
+              )}
+              {competitionsView === 'error' && (
+                <div role="alert" className="flex min-h-[218px] flex-col items-center justify-center rounded-2xl lp-glass px-6 py-8 text-center">
+                  <p className="lp-heading text-lg text-lp-fg">{copy.opportunitiesError.heading}</p>
+                  <p className="mt-2 text-[15px] text-lp-fg/70">{copy.opportunitiesError.body}</p>
+                  <button
+                    type="button"
+                    onClick={retryCompetitions}
+                    className="mt-5 inline-flex h-11 items-center gap-2 rounded-full border border-lp-fg/30 px-6 text-[15px] text-lp-fg transition-colors hover:border-lp-fg/60"
+                  >
+                    <RotateCw size={15} aria-hidden />
+                    {copy.opportunitiesError.retry}
+                  </button>
+                </div>
+              )}
+              {competitionsView === 'empty' && (
+                <div className="flex min-h-[218px] flex-col items-center justify-center rounded-2xl lp-glass px-6 py-8 text-center">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-lp-orange/25 text-lp-fg">
+                    <Trophy size={20} aria-hidden />
+                  </span>
+                  <h3 className="lp-heading mt-4 text-xl text-lp-fg">{copy.competitionsEmpty.heading}</h3>
+                  <p className="mt-2 max-w-lg text-[15px] leading-relaxed text-lp-fg/70">{copy.competitionsEmpty.body}</p>
+                </div>
+              )}
+            </motion.div>
+          )}
+
+          {tab === 'competitions' && competitionsView === 'list' && (
+            <motion.div
+              key="competitions"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.35 }}
+              className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4"
+            >
+              {competitions!.map((c) => {
+                const organizer = c.organizer.name;
+                const topPrize = c.prizeHighlights[0];
+                const meta = c.prizePool
+                  ? copy.competitionPrizePool.replace('{amount}', `Rs. ${c.prizePool.amount.toLocaleString('en-IN')}`)
+                  : topPrize?.title ?? null;
+                return (
+                  <div key={c.id}>
+                    <Link
+                      to={`/competitions/${c.slug || c.id}`}
+                      className="group flex h-full flex-col overflow-hidden rounded-2xl lp-glass text-left transition-all hover:-translate-y-1 hover:border-[#818CF8]/50 hover:shadow-[0_20px_50px_-24px_rgba(99,102,241,0.7)]"
+                    >
+                      <div className="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-lp-orange/30 to-lp-brinjal/20">
+                        {c.coverImageUrl ? (
+                          <img src={c.coverImageUrl} alt={c.title} width={320} height={180} loading="lazy" className="h-full w-full object-cover" />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-lp-fg/80">
+                            <Trophy size={36} aria-hidden />
+                          </div>
+                        )}
+                        <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-lp-orange px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
+                          <Trophy size={10} aria-hidden />
+                          {copy.competitionBadge}
+                        </span>
+                      </div>
+                      <div className="flex flex-1 flex-col p-4">
+                        <p className="lp-heading line-clamp-2 text-[15px] leading-snug text-lp-fg">{c.title}</p>
+                        {organizer && <p className="mt-1 line-clamp-1 text-xs text-lp-fg/60">{organizer}</p>}
+                        {meta && <p className="mt-2 text-xs font-semibold text-lp-fg">{meta}</p>}
+                        <p className="mt-auto flex items-center gap-1 pt-2 text-[11px] text-lp-fg/60">
+                          <Users size={11} />
+                          {copy.competitionParticipants.replace('{n}', String(c.participantCount))}
+                        </p>
+                      </div>
+                    </Link>
+                  </div>
+                );
+              })}
+            </motion.div>
+          )}
+
           {(tab === 'creators' || tab === 'businesses') && (
             <motion.div
               key={tab}
@@ -341,7 +461,7 @@ export function LiveOnKolab({ events, eventsStatus, onRetryEvents, creators, bus
           )}
         </AnimatePresence>
 
-        {(tab !== 'opportunities' || opportunitiesView === 'list') && (
+        {(tab === 'creators' || tab === 'businesses' || (tab === 'opportunities' && opportunitiesView === 'list') || (tab === 'competitions' && competitionsView === 'list')) && (
           <motion.div initial="hidden" whileInView="show" viewport={VP} variants={fadeUp} className="mt-12 flex justify-center">
             <PillCta to={TAB_META[tab].to} tone="brinjal" size="lg">
               {TAB_META[tab].cta}

@@ -63,7 +63,7 @@ const SPA_PREFIXES = [
 // '/businesses' has no such boundary. Before this was added, every request
 // to /businesses or /businesses/:id missed both prefix lists and fell to the
 // real-404 branch below, in production.
-const PUBLIC_SPA_PREFIXES = ['/creators', '/businesses', '/events'];
+const PUBLIC_SPA_PREFIXES = ['/creators', '/businesses', '/events', '/competitions'];
 
 const app = express();
 // Express's default X-Powered-By header leaks the framework to any crawler

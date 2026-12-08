@@ -231,7 +231,13 @@ export const en = {
     eyebrow: 'Live on Kolab',
     heading: "See what's already happening.",
     sub: 'Real campaigns, creators and businesses — right now on the platform.',
-    tabs: { opportunities: 'Opportunities', creators: 'Creators', businesses: 'Businesses' },
+    tabs: { opportunities: 'Opportunities', competitions: 'Competitions', creators: 'Creators', businesses: 'Businesses' },
+    competitionsEmpty: { heading: 'New competitions are coming soon!', body: 'Brands are getting ready to launch creator competitions with prizes. Check back soon.' },
+    competitionsLoading: 'Loading competitions…',
+    competitionsCta: 'Explore competitions',
+    competitionBadge: 'Competition',
+    competitionPrizePool: 'Prize pool {amount}',
+    competitionParticipants: '{n} joined',
     // Shown in place of the opportunity cards when there are no live events
     // (never fake ones). `guest*` vs `member*` follows the stored session.
     opportunitiesEmpty: {

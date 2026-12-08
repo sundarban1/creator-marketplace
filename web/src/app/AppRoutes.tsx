@@ -38,6 +38,7 @@ const PublicBusinessesPage = screen(() => import('./public/BusinessesPage'), 'Bu
 const PublicBusinessProfilePage = screen(() => import('./public/BusinessProfilePage'), 'BusinessProfilePage');
 const EventsPage = screen(() => import('./public/EventsPage'), 'EventsPage');
 const EventDetailPage = screen(() => import('./public/EventDetailPage'), 'EventDetailPage');
+const PublicCompetitionDetailPage = screen(() => import('./public/CompetitionDetailPage'), 'CompetitionDetailPage');
 const CommunityEventsPage = screen(() => import('./community-events/CommunityEventsPage'), 'CommunityEventsPage');
 const CommunityEventDetailPage = screen(() => import('./community-events/CommunityEventDetailPage'), 'CommunityEventDetailPage');
 const CreatorEventsPage = screen(() => import('./creator/CreatorEventsPage'), 'CreatorEventsPage');
@@ -107,6 +108,9 @@ export function marketplaceRoutes() {
           <Route path="/businesses" element={<PublicBusinessesPage />} />
         </Route>
         <Route path="/events/:id" element={<EventDetailPage />} />
+        {/* Competition detail — open to signed-out visitors (landing
+            "Competitions" tab); joining asks them to log in. */}
+        <Route path="/competitions/:id" element={<PublicCompetitionDetailPage />} />
         {/* Kolab community events (meetups, workshops) — open to everyone.
             Not under /events, which is the campaign browser above. */}
         <Route path="/community/events" element={<CommunityEventsPage />} />
