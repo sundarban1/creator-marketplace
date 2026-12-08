@@ -7,16 +7,23 @@ import { MarkdownText } from '../../../app/ui/MarkdownText';
 // launch lucky-draw copy (see git history); it now comes from
 // Admin → Messaging → Modal Message, and is shown only while that toggle is on.
 
-// Remembers which version a visitor closed, so the same message doesn't pop up
-// on every visit — an admin edit (new version) shows it again once.
-const DISMISSED_KEY = 'kolab.siteModal.dismissed';
 const SHOW_DELAY_MS = 900;
+// Set by "Don't show again": once saved in this browser, the modal never shows
+// here again (whatever the admin posts later).
+const HIDDEN_KEY = 'kolab.siteModal.hidden';
 
 /** The modal shell + admin content. Presentational: the admin page's Preview
  *  renders it too, so it doesn't depend on the landing-page providers. */
 export function AnnouncementDialog({
-  open, title, body, onClose,
-}: { open: boolean; title: string; body: string; onClose: () => void }) {
+  open, title, body, onClose, onDontShowAgain,
+}: {
+  open: boolean;
+  title: string;
+  body: string;
+  onClose: () => void;
+  /** Shows the small "Don't show again" button next to Close. */
+  onDontShowAgain?: () => void;
+}) {
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -99,11 +106,20 @@ export function AnnouncementDialog({
             </div>
 
             {/* Footer */}
-            <div className="relative shrink-0 border-t border-ink/10 px-5 py-3.5 sm:px-7 sm:py-4 dark:border-white/10">
+            <div className="relative flex shrink-0 items-center gap-3 border-t border-ink/10 px-5 py-3.5 sm:px-7 sm:py-4 dark:border-white/10">
+              {onDontShowAgain && (
+                <button
+                  type="button"
+                  onClick={onDontShowAgain}
+                  className="h-[48px] shrink-0 rounded-2xl border border-ink/10 px-4 text-[13px] font-semibold text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink dark:border-white/15 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white"
+                >
+                  Don&rsquo;t show again
+                </button>
+              )}
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-[48px] w-full items-center justify-center rounded-2xl bg-gradient-to-r from-violet to-brand-orange text-[15px] font-bold text-white shadow-[0_10px_24px_-10px_rgba(123,92,245,0.55)] transition-all duration-200 hover:-translate-y-0.5 hover:opacity-90 active:translate-y-0"
+                className="flex h-[48px] flex-1 items-center justify-center rounded-2xl bg-gradient-to-r from-violet to-brand-orange text-[15px] font-bold text-white shadow-[0_10px_24px_-10px_rgba(123,92,245,0.55)] transition-all duration-200 hover:-translate-y-0.5 hover:opacity-90 active:translate-y-0"
               >
                 Close
               </button>
@@ -115,8 +131,9 @@ export function AnnouncementDialog({
   );
 }
 
-/** Home-page popup. Renders nothing while the admin toggle is off (the API
- *  returns null) or after the visitor closed this version of the message. */
+/** Home-page popup, shown on every home-page load while the admin toggle is on,
+ *  unless this browser chose "Don't show again". Renders
+ *  nothing while the toggle is off (the API returns null). */
 export function LaunchAnnouncementModal() {
   const [message, setMessage] = useState<PublicSiteModal | null>(null);
   const [open, setOpen] = useState(false);
@@ -128,9 +145,9 @@ export function LaunchAnnouncementModal() {
       .then((res) => {
         const m = res.data;
         if (cancelled || !m || !m.title) return;
-        let dismissed: string | null = null;
-        try { dismissed = localStorage.getItem(DISMISSED_KEY); } catch { /* private mode */ }
-        if (m.version && dismissed === m.version) return;
+        let hidden = false;
+        try { hidden = localStorage.getItem(HIDDEN_KEY) === '1'; } catch { /* private mode */ }
+        if (hidden) return;
         setMessage(m);
         timer = setTimeout(() => setOpen(true), SHOW_DELAY_MS);
       })
@@ -140,11 +157,13 @@ export function LaunchAnnouncementModal() {
 
   function close() {
     setOpen(false);
-    if (message?.version) {
-      try { localStorage.setItem(DISMISSED_KEY, message.version); } catch { /* ignore */ }
-    }
+  }
+
+  function dontShowAgain() {
+    setOpen(false);
+    try { localStorage.setItem(HIDDEN_KEY, '1'); } catch { /* ignore */ }
   }
 
   if (!message) return null;
-  return <AnnouncementDialog open={open} title={message.title} body={message.body} onClose={close} />;
+  return <AnnouncementDialog open={open} title={message.title} body={message.body} onClose={close} onDontShowAgain={dontShowAgain} />;
 }

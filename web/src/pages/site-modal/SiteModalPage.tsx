@@ -12,9 +12,8 @@ const MAX_SIZE_BYTES = 5 * 1024 * 1024;
 const TITLE_MAX = 150;
 
 /**
- * Admin → Messaging → Modal Message: the popup shown on the public landing
- * page. Off = nobody sees it. Each save bumps the version, so visitors who
- * closed the previous message see the edited one once.
+ * Admin → Messaging → Modal Message: the popup shown on every load of the
+ * public home page while switched on. Off = nobody sees it.
  */
 export function SiteModalPage() {
   const [enabled, setEnabled] = useState(false);
