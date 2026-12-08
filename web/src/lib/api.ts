@@ -1058,6 +1058,22 @@ export type ApiUserAnalytics =
 
 export type PlatformSettings = Record<string, boolean | string | number | string[]>;
 
+/** Admin "Modal Message" (Messaging → Modal Message). Body is Markdown from RichTextEditor. */
+export interface SiteModalConfig {
+  enabled: boolean;
+  title: string;
+  body: string;
+  updatedAt: string | null;
+}
+
+/** What the landing page gets while the modal is on; `null` from the API when off. */
+export interface PublicSiteModal {
+  title: string;
+  body: string;
+  /** Changes on every admin save — used to re-show an edited message. */
+  version: string | null;
+}
+
 export interface SiteInfo {
   address: string;
   phone:   string;
@@ -1845,6 +1861,15 @@ export const api = {
     uploadPartnerLogo: (file: File) =>
       uploadFile<{ logoUrl: string }>('/api/admin/partners/logo', file, 'logo'),
 
+    siteModal: () =>
+      request<SiteModalConfig>('GET', '/api/admin/site-modal'),
+
+    saveSiteModal: (body: { enabled: boolean; title: string; body: string }) =>
+      request<SiteModalConfig>('PUT', '/api/admin/site-modal', body),
+
+    uploadSiteModalImage: (file: File) =>
+      uploadFile<{ url: string }>('/api/admin/site-modal/image', file, 'image'),
+
     communityEvents: () =>
       request<CommunityEventListRow[]>('GET', '/api/admin/community-events'),
 
@@ -1952,6 +1977,8 @@ export const api = {
       request<PlatformFlags>('GET', '/api/public/platform-flags'),
     siteInfo: () =>
       request<SiteInfo>('GET', '/api/public/site-info'),
+    siteModal: () =>
+      request<PublicSiteModal | null>('GET', '/api/public/site-modal'),
     legalDoc: (slug: 'privacy-policy' | 'terms' | 'guidelines') =>
       request<{ sections: LegalSection[]; lastUpdated: string | null }>('GET', `/api/legal/${slug}`),
     faqs: () =>

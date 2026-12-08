@@ -743,6 +743,9 @@ export class AdminRepository {
     const rows = await prisma.platformSetting.findMany();
     const stored: Record<string, unknown> = {};
     for (const row of rows) {
+      // Managed by its own admin page (modules/site-modal); kept out of the
+      // generic settings so the Settings page can't save a stale copy back.
+      if (row.key.startsWith('siteModal.')) continue;
       try { stored[row.key] = JSON.parse(row.value); } catch { stored[row.key] = row.value; }
     }
     return { ...DEFAULTS, ...stored };
@@ -750,7 +753,7 @@ export class AdminRepository {
 
   async upsertSettings(settings: Record<string, unknown>): Promise<void> {
     await prisma.$transaction(
-      Object.entries(settings).map(([key, value]) =>
+      Object.entries(settings).filter(([key]) => !key.startsWith('siteModal.')).map(([key, value]) =>
         prisma.platformSetting.upsert({
           where:  { key },
           update: { value: JSON.stringify(value) },

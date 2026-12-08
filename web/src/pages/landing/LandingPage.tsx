@@ -20,6 +20,7 @@ import { CursorSparkles } from './components/CursorSparkles';
 import { ScrollProgress } from './components/ScrollProgress';
 import { CornerChrome } from './components/CornerChrome';
 import { SocialRail } from './components/SocialRail';
+import { LaunchAnnouncementModal } from './components/LaunchAnnouncementModal';
 import { LandingNav } from './nav/LandingNav';
 import { LandingFooter } from './nav/LandingFooter';
 import { SEO } from '../../lib/seo/SEO';
@@ -127,6 +128,7 @@ function LandingPageInner() {
       <ScrollProgress />
       <CornerChrome />
       <SocialRail />
+      <LaunchAnnouncementModal />
       <LandingNav />
       <Hero stats={stats} creators={creators} categoryMeta={categoryMeta} />
       <CreatorCommunity creators={creators} status={showcaseStatus} />

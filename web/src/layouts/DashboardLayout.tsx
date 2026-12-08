@@ -23,6 +23,7 @@ function resolveTitle(pathname: string): string {
     '/admin/proposals':   'Proposals',
     '/admin/moderation':  'Moderation',
     '/admin/bulk-messaging': 'Bulk Messaging',
+    '/admin/modal-message': 'Modal Message',
     '/admin/help-center':   'Help Center',
     '/admin/faqs':          'FAQ Manager',
     '/admin/support-inbox': 'Support Inbox',

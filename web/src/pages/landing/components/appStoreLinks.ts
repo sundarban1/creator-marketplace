@@ -1,8 +1,8 @@
 import type { ComingSoonFlags } from '../hooks/useComingSoon';
 
-// Real store URLs aren't published yet — badges link to '#' as placeholders
-// until the app is live, so update APP_STORE_URL/PLAY_STORE_URL then.
-export const APP_STORE_URL = '#';
+// The Play Store URL isn't published yet — it links to '#' as a placeholder
+// until the Android app is live, so update PLAY_STORE_URL then.
+export const APP_STORE_URL = 'https://apps.apple.com/us/app/kolab-creator-marketplace/id6792723762';
 export const PLAY_STORE_URL = '#';
 
 /** Picks the store link matching the visitor's device so a single "download

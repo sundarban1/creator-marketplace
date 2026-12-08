@@ -110,6 +110,7 @@ const ROUTE_TITLES: [pattern: string, title: string][] = [
   ['/admin/referrals',                  'Referrals'],
   ['/admin/bulk-messaging/campaigns/:id', 'Bulk Campaign'],
   ['/admin/bulk-messaging',             'Bulk Messaging'],
+  ['/admin/modal-message',              'Modal Message'],
   ['/admin/moderation',                 'Moderation'],
   ['/unsubscribe',                      'Unsubscribe'],
   ['/admin/help-center',                'Help Center'],

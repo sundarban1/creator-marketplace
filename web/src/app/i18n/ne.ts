@@ -3113,6 +3113,9 @@ export const ne: AppDict = {
     numberedList: "क्रमाङ्कित सूची",
     undo: "अनडू",
     redo: "रिडू",
+    link: "लिङ्क",
+    linkPrompt: "लिङ्क URL (हटाउन खाली छोड्नुहोस्)",
+    image: "तस्बिर थप्नुहोस्",
   },
   safety: {
     moreOptions: "थप विकल्पहरू",

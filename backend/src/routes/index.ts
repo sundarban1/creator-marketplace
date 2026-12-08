@@ -29,6 +29,7 @@ import partnerAdminRoutes from '../modules/partner/partner.admin.routes';
 import communityEventRoutes from '../modules/community-event/community-event.routes';
 import communityEventAdminRoutes from '../modules/community-event/community-event.admin.routes';
 import publicRoutes from '../modules/public/public.routes';
+import { siteModalAdminRoutes, siteModalPublicRoutes } from '../modules/site-modal/site-modal';
 import opportunityShareRoutes from '../modules/opportunity-share/opportunity-share.routes';
 import visitorChatRoutes from '../modules/visitorChat/visitorChat.routes';
 import visitorChatAdminRoutes from '../modules/visitorChat/visitorChat.admin.routes';
@@ -108,6 +109,7 @@ export function registerApiRoutes(app: Express): void {
   app.use('/api/admin/deadlines', deadlineAdminRoutes);
   app.use('/api/admin/competitions', competitionAdminRoutes);
   app.use('/api/admin/bulk-messaging', bulkMessagingAdminRoutes);
+  app.use('/api/admin/site-modal', siteModalAdminRoutes);
   app.use('/api/webhooks', bulkMessagingWebhookRoutes);
   app.use('/api/communications', communicationsRoutes);
   app.use('/api/admin', adminRoutes);
@@ -121,6 +123,7 @@ export function registerApiRoutes(app: Express): void {
   app.use('/api/success-stories', successStoryRoutes);
   app.use('/api/partners', partnerRoutes);
   app.use('/api/community-events', communityEventRoutes);
+  app.use('/api/public/site-modal', siteModalPublicRoutes);
   app.use('/api/public', publicRoutes);
   app.use('/api/visitor-chat', visitorChatRoutes);
   app.use('/api/help',          helpRoutes);

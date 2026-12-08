@@ -3165,6 +3165,9 @@ export const en = {
     numberedList: "Numbered list",
     undo: "Undo",
     redo: "Redo",
+    link: "Link",
+    linkPrompt: "Link URL (leave empty to remove the link)",
+    image: "Insert image",
   },
   safety: {
     moreOptions: "More options",

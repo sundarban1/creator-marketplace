@@ -60,7 +60,11 @@ export function AppStoreBadges({ variant = 'dark', className = '' }: AppStoreBad
       );
     }
     return (
-      <a href={href} className={liveLink}>
+      <a
+        href={href}
+        className={liveLink}
+        {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      >
         <Icon size={iconSize} />
         <span className="flex flex-col items-start leading-none">
           <span className="text-[9px] font-medium uppercase tracking-wide opacity-70">{topLabel}</span>

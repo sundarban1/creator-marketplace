@@ -110,6 +110,7 @@ const CommunityEventEditorPage = named(() => import('./pages/community-events/Co
 const NewSuccessStoryPage = named(() => import('./pages/success-stories/NewSuccessStoryPage'), 'NewSuccessStoryPage');
 const EditSuccessStoryPage = named(() => import('./pages/success-stories/EditSuccessStoryPage'), 'EditSuccessStoryPage');
 const PartnersPage = named(() => import('./pages/partners/PartnersPage'), 'PartnersPage');
+const SiteModalPage = named(() => import('./pages/site-modal/SiteModalPage'), 'SiteModalPage');
 const CreatorMeetups = named(() => import('./pages/CreatorMeetups'), 'CreatorMeetups');
 const CreatorMeetupDetail = named(() => import('./pages/creator-meetups/CreatorMeetupDetail'), 'CreatorMeetupDetail');
 const CompetitionsAdminPage = named(() => import('./pages/competitions/CompetitionsAdminPage'), 'CompetitionsAdminPage');
@@ -229,6 +230,7 @@ export default function App() {
                 <Route path="/admin/proposals" element={<Proposals />} />
                 <Route path="/admin/referrals" element={<Referrals />} />
                 <Route path="/admin/bulk-messaging" element={<BulkMessagingPage />} />
+                <Route path="/admin/modal-message" element={<SiteModalPage />} />
                 <Route path="/admin/bulk-messaging/campaigns/:id" element={<BulkCampaignDetailPage />} />
                 <Route path="/admin/moderation" element={<ModerationDashboard />} />
                 <Route path="/admin/moderation/reports/:id" element={<ModerationReportDetail />} />
