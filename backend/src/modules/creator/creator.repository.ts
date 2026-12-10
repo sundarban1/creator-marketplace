@@ -213,7 +213,7 @@ export class CreatorRepository {
   async findMany(filters: CreatorListFilters & {
     page: number;
     limit: number;
-    sort?: 'newest' | 'oldest' | 'followers';
+    sort?: 'newest' | 'oldest' | 'followers' | 'random';
   }) {
     const where = await this.buildListWhere(filters);
     const rankPlatforms = filters.followersPlatforms?.length ? new Set(filters.followersPlatforms) : null;
@@ -228,6 +228,29 @@ export class CreatorRepository {
       socialAccounts: { select: { platform: true, followers: true } },
       user: { select: { isEmailVerified: true, isPhoneVerified: true } },
     } satisfies Prisma.CreatorProfileSelect;
+
+    if (filters.sort === 'random') {
+      // A fresh random pick on every request (guest home "Discover creators"
+      // rail). Shuffles matching ids in app code — capped like the followers
+      // sort — then loads just the picked rows and keeps the shuffled order.
+      // Not pageable by design: each call is a new sample.
+      const RANDOM_POOL_CAP = 2000;
+      const [ids, total] = await Promise.all([
+        prisma.creatorProfile.findMany({ where, take: RANDOM_POOL_CAP, select: { id: true } }),
+        prisma.creatorProfile.count({ where }),
+      ]);
+      const pool = ids.map((r) => r.id);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const picked = pool.slice(0, filters.limit);
+      const rows = picked.length
+        ? await prisma.creatorProfile.findMany({ where: { id: { in: picked } }, select })
+        : [];
+      const byId = new Map(rows.map((r) => [r.id, r]));
+      return { creators: picked.map((id) => byId.get(id)).filter((r): r is (typeof rows)[number] => !!r), total };
+    }
 
     if (filters.sort === 'followers') {
       // Total followers across a creator's social accounts isn't a column

@@ -89,13 +89,14 @@ export class CreatorController {
       // "Discover creators" rail asks for ≤10 with no search, the guest
       // Discover tab pages 20 at a time.
       //  - home rail: only creators with a profile photo (social/portfolio
-      //    no longer required), newest first;
+      //    no longer required), a fresh random pick on every request;
       //  - Discover tab: every public creator, those with a photo first.
       const guestAvatarFirst = req.query.avatarFirst === 'true';
       const guestHomeRail = guestAvatarFirst && limit <= 10 && !search;
       const hasAvatar = req.query.hasAvatar === 'true' || guestHomeRail;
       const result = await creatorService.listCreators({
-        page, limit, search, categories, location, platforms, priceMin, priceMax, sort,
+        page, limit, search, categories, location, platforms, priceMin, priceMax,
+        sort: guestHomeRail ? 'random' : sort,
         fullyVerified: verified || undefined, hasAvatar: hasAvatar || undefined,
         // `publicOnly=true` — mobile guest browsing: only creators who opted
         // into a public profile. Opt-in so the web listing is unchanged.

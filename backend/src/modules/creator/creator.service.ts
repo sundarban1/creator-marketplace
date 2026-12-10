@@ -485,7 +485,7 @@ export class CreatorService {
     hasAvatar?: boolean;
     fullyVerified?: boolean;
     publicOnly?: boolean;
-    sort?: 'newest' | 'oldest' | 'followers';
+    sort?: 'newest' | 'oldest' | 'followers' | 'random';
     completeFirst?: boolean;
     avatarFirst?: boolean;
     lang?: string;
