@@ -1,9 +1,7 @@
 import type { ComingSoonFlags } from '../hooks/useComingSoon';
 
-// The Play Store URL isn't published yet — it links to '#' as a placeholder
-// until the Android app is live, so update PLAY_STORE_URL then.
 export const APP_STORE_URL = 'https://apps.apple.com/us/app/kolab-creator-marketplace/id6792723762';
-export const PLAY_STORE_URL = '#';
+export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.sundarban.kolab';
 
 /** Picks the store link matching the visitor's device so a single "download
  *  the app" action (e.g. FinalCTA's Get Started button) can send iOS/Android
