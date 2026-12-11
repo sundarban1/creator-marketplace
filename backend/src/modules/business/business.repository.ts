@@ -17,6 +17,11 @@ export const COMPLETED_ONBOARDING_WHERE = {
   ],
 } satisfies Prisma.BusinessProfileWhereInput;
 
+// A usable logo: set and not blank. Drives the logo-first ordering below.
+const HAS_LOGO_WHERE = {
+  AND: [{ logoUrl: { not: null } }, { NOT: { logoUrl: '' } }],
+} satisfies Prisma.BusinessProfileWhereInput;
+
 // Shared between findMany's Prisma path and findManySearch's raw-SQL + hydrate
 // path below — keeps the two result shapes identical regardless of which path
 // a given request takes.
@@ -127,26 +132,40 @@ export class BusinessRepository {
       return { businesses: picked.map((id) => byId.get(id)).filter((r): r is (typeof rows)[number] => !!r), total };
     }
 
+    // `id` is a tie-breaker, not a display order — isVerified+businessName
+    // isn't unique (bulk-seeded/duplicate-named rows can tie on both), and
+    // without a fully deterministic sort, Postgres can return the same row on
+    // two different pages (or skip one entirely) as the result set shifts
+    // between paginated queries. Same for the createdAt tie-breaker.
+    const orderBy: Prisma.BusinessProfileOrderByWithRelationInput[] = params.sort === 'newest'
+      ? [{ createdAt: 'desc' }, { id: 'asc' }]
+      : [{ isVerified: 'desc' }, { businessName: 'asc' }, { id: 'asc' }];
+
+    // Businesses with a logo come first (creator Discover → Businesses on
+    // mobile, the web /businesses page). Prisma can't ORDER BY "logo is set",
+    // so the list is two ordered buckets — with logo, then without — and the
+    // requested page window is cut across them. Stays fully pageable.
+    const withLogoWhere:    Prisma.BusinessProfileWhereInput = { AND: [where, HAS_LOGO_WHERE] };
+    const withoutLogoWhere: Prisma.BusinessProfileWhereInput = { AND: [where, { NOT: HAS_LOGO_WHERE }] };
     const skip = (params.page - 1) * params.limit;
-    const [businesses, total] = await Promise.all([
-      prisma.businessProfile.findMany({
-        where,
-        skip,
-        take: params.limit,
-        // `id` is a tie-breaker, not a display order — isVerified+businessName
-        // isn't unique (bulk-seeded/duplicate-named rows can tie on both), and
-        // without a fully deterministic sort, Postgres can return the same
-        // row on two different pages (or skip one entirely) as the result
-        // set shifts between paginated queries. Same reasoning applies to the
-        // createdAt tie-breaker on the 'newest' branch below.
-        orderBy: params.sort === 'newest'
-          ? [{ createdAt: 'desc' }, { id: 'asc' }]
-          : [{ isVerified: 'desc' }, { businessName: 'asc' }, { id: 'asc' }],
-        select: LIST_SELECT,
-      }),
+    const [logoCount, total] = await Promise.all([
+      prisma.businessProfile.count({ where: withLogoWhere }),
       prisma.businessProfile.count({ where }),
     ]);
-    return { businesses, total };
+
+    const fromLogo = skip < logoCount
+      ? await prisma.businessProfile.findMany({
+          where: withLogoWhere, orderBy, skip, take: params.limit, select: LIST_SELECT,
+        })
+      : [];
+    const remaining = params.limit - fromLogo.length;
+    const fromNoLogo = remaining > 0
+      ? await prisma.businessProfile.findMany({
+          where: withoutLogoWhere, orderBy,
+          skip: Math.max(0, skip - logoCount), take: remaining, select: LIST_SELECT,
+        })
+      : [];
+    return { businesses: [...fromLogo, ...fromNoLogo], total };
   }
 
   /**
@@ -257,7 +276,9 @@ export class BusinessRepository {
         SELECT b.id
         FROM business_profiles b
         WHERE ${whereSql}
-        ORDER BY (${rankExpr}) DESC, b."isVerified" DESC, b."businessName" ASC, b.id ASC
+        ORDER BY (${rankExpr}) DESC,
+                 (NULLIF(TRIM(b."logoUrl"), '') IS NOT NULL) DESC,
+                 b."isVerified" DESC, b."businessName" ASC, b.id ASC
         LIMIT ${params.limit} OFFSET ${skip}
       `),
       prisma.$queryRaw<{ count: bigint }[]>(Prisma.sql`
