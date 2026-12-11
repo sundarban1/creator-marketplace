@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import prisma from '../../prisma';
+import { COMPLETED_ONBOARDING_WHERE } from '../business/business.repository';
 
 export class FavoriteRepository {
   async toggle(creatorId: string, businessId: string): Promise<{ isFavorited: boolean }> {
@@ -42,10 +43,17 @@ export class FavoriteRepository {
     platform?:  string;
     locations?: string[]; // OR-matched against campaign.location
   }) {
-    const where: Prisma.FavoriteBusinessWhereInput = { creatorId, business: { isActive: true } };
+    // Same "finished onboarding" rule as the Discover → Businesses list, so the
+    // tab's Saved toggle can't surface a half-signed-up business either.
+    const visibleBusiness: Prisma.BusinessProfileWhereInput = {
+      isActive: true,
+      user: { isOnboarded: true },
+      ...COMPLETED_ONBOARDING_WHERE,
+    };
+    const where: Prisma.FavoriteBusinessWhereInput = { creatorId, business: visibleBusiness };
 
     if (filters?.category || filters?.platform || (filters?.locations && filters.locations.length > 0)) {
-      const businessWhere: Prisma.BusinessProfileWhereInput = { isActive: true };
+      const businessWhere: Prisma.BusinessProfileWhereInput = { ...visibleBusiness };
       if (filters.category) businessWhere.categories = { has: filters.category };
 
       if (filters.platform || (filters.locations && filters.locations.length > 0)) {
@@ -61,7 +69,7 @@ export class FavoriteRepository {
       where.business = businessWhere;
     }
 
-    return prisma.favoriteBusiness.findMany({
+    const rows = await prisma.favoriteBusiness.findMany({
       where,
       orderBy: { createdAt: 'desc' },
       include: {
@@ -79,6 +87,10 @@ export class FavoriteRepository {
         },
       },
     });
+    // Businesses with a logo first (matching the Discover list); otherwise
+    // keeps most-recently-saved order. Array sort is stable.
+    const hasLogo = (r: (typeof rows)[number]) => (r.business.logoUrl?.trim() ? 1 : 0);
+    return rows.sort((a, b) => hasLogo(b) - hasLogo(a));
   }
 
   // The other direction — every business that has saved *this* creator to its
