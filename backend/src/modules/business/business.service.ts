@@ -147,7 +147,7 @@ export class BusinessService {
     category?:  string;
     platform?:  string;
     locations?: string[];
-    sort?:      'newest';
+    sort?:      'newest' | 'random';
     page:       number;
     limit:      number;
     lang?:      string;

@@ -2,6 +2,21 @@ import { Prisma } from '@prisma/client';
 import prisma from '../../prisma';
 import { expandSearchQuery, expandedTsQuerySql, matchesAny } from '../../utils/searchTerms';
 
+// "Finished business onboarding", judged by what the flow actually saves: a
+// name (DETAILS step) plus the final step's picks (INDUSTRY → categories,
+// INTERESTS → defaultCreatorCategories). `user.isOnboarded` alone isn't proof:
+// when the admin turns business onboarding off, the apps call
+// complete-onboarding straight away (mobile _layout skipOnboarding) with an
+// empty profile. Used by the listing below and the landing-page count
+// (PublicRepository.getLandingStats) so the two always agree.
+export const COMPLETED_ONBOARDING_WHERE = {
+  AND: [
+    { businessName: { not: null } },
+    { NOT: { businessName: '' } },
+    { OR: [{ categories: { isEmpty: false } }, { defaultCreatorCategories: { isEmpty: false } }] },
+  ],
+} satisfies Prisma.BusinessProfileWhereInput;
+
 // Shared between findMany's Prisma path and findManySearch's raw-SQL + hydrate
 // path below — keeps the two result shapes identical regardless of which path
 // a given request takes.
@@ -37,7 +52,7 @@ export class BusinessRepository {
     category?:  string;
     platform?:  string;
     locations?: string[]; // OR-matched against campaign.location
-    sort?:      'newest';
+    sort?:      'newest' | 'random';
     /** Business profiles hidden from this viewer (blocks — UGC safety). */
     excludeIds?: string[];
     page:       number;
@@ -63,6 +78,9 @@ export class BusinessRepository {
       showPublicProfile: true,
       isActive: true,
       user: { isOnboarded: true, isActive: true },
+      // `isOnboarded` alone isn't proof the profile was filled in — see
+      // COMPLETED_ONBOARDING_WHERE.
+      ...COMPLETED_ONBOARDING_WHERE,
       ...(params.excludeIds?.length ? { id: { notIn: params.excludeIds } } : {}),
     };
 
@@ -79,6 +97,34 @@ export class BusinessRepository {
         }));
       }
       where.campaigns = { some: campaignWhere };
+    }
+
+    if (params.sort === 'random') {
+      // A fresh random pick on every request (landing-page business row),
+      // businesses with a logo first: each bucket is shuffled on its own, then
+      // logo-holders fill the page before any logo-less one. Same capped
+      // id-pool shuffle as CreatorRepository's random sort; not pageable by
+      // design, each call is a new sample.
+      const RANDOM_POOL_CAP = 2000;
+      const [pool, total] = await Promise.all([
+        prisma.businessProfile.findMany({ where, take: RANDOM_POOL_CAP, select: { id: true, logoUrl: true } }),
+        prisma.businessProfile.count({ where }),
+      ]);
+      const shuffle = (ids: string[]) => {
+        for (let i = ids.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [ids[i], ids[j]] = [ids[j], ids[i]];
+        }
+        return ids;
+      };
+      const withLogo    = shuffle(pool.filter((r) => r.logoUrl?.trim()).map((r) => r.id));
+      const withoutLogo = shuffle(pool.filter((r) => !r.logoUrl?.trim()).map((r) => r.id));
+      const picked = [...withLogo, ...withoutLogo].slice(0, params.limit);
+      const rows = picked.length
+        ? await prisma.businessProfile.findMany({ where: { id: { in: picked } }, select: LIST_SELECT })
+        : [];
+      const byId = new Map(rows.map((r) => [r.id, r]));
+      return { businesses: picked.map((id) => byId.get(id)).filter((r): r is (typeof rows)[number] => !!r), total };
     }
 
     const skip = (params.page - 1) * params.limit;
@@ -133,6 +179,9 @@ export class BusinessRepository {
       Prisma.sql`b."showPublicProfile" = true`,
       Prisma.sql`b."isActive" = true`,
       Prisma.sql`EXISTS (SELECT 1 FROM users u WHERE u.id = b."userId" AND u."isOnboarded" = true AND u."isActive" = true)`,
+      // Same "profile actually filled in" guard as the Prisma path above.
+      Prisma.sql`NULLIF(TRIM(b."businessName"), '') IS NOT NULL`,
+      Prisma.sql`(cardinality(b.categories) > 0 OR cardinality(b."defaultCreatorCategories") > 0)`,
     ];
     if (params.excludeIds?.length) {
       conditions.push(Prisma.sql`b.id NOT IN (${Prisma.join(params.excludeIds)})`);

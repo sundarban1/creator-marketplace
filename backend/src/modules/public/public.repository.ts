@@ -1,12 +1,15 @@
 import { Role } from '@prisma/client';
 import prisma from '../../prisma';
+import { COMPLETED_ONBOARDING_WHERE } from '../business/business.repository';
 
 export class PublicRepository {
   async getLandingStats() {
     const [totalCreators, totalBusinesses, categories] = await Promise.all([
       // Only accounts that finished onboarding count toward the landing numbers.
       prisma.user.count({ where: { role: Role.CREATOR, isOnboarded: true } }),
-      prisma.user.count({ where: { role: Role.BUSINESS, isOnboarded: true } }),
+      // Businesses must also have actually filled in their profile — same rule
+      // as the public business listing, so the number matches what's shown.
+      prisma.businessProfile.count({ where: { user: { isOnboarded: true }, ...COMPLETED_ONBOARDING_WHERE } }),
       prisma.category.findMany({
         where: { status: 'ACTIVE' },
         select: { id: true, name: true, icon: true, color: true },
