@@ -74,8 +74,12 @@ export function buildUserWhere(type: AudienceType, f: AudienceFilters): Prisma.U
   if (type === 'CREATOR') {
     const p: Prisma.CreatorProfileWhereInput = {};
     if (f.province) p.province = ci(f.province);
-    if (f.district) p.district = ci(f.district);
-    if (f.city) p.city = ci(f.city);
+    // Many profiles only have the free-text `location` (onboarding doesn't
+    // fill structured city/district), so match that too.
+    const loc: Prisma.CreatorProfileWhereInput[] = [];
+    if (f.district) loc.push({ OR: [{ district: ci(f.district) }, { location: contains(f.district) }] });
+    if (f.city) loc.push({ OR: [{ city: ci(f.city) }, { location: contains(f.city) }] });
+    if (loc.length) p.AND = loc;
     if (f.verified) p.isVerified = f.verified === 'yes';
     if (f.categories?.length) p.categories = { hasSome: f.categories };
     if (f.providerType) p.providerType = f.providerType;
@@ -83,8 +87,12 @@ export function buildUserWhere(type: AudienceType, f: AudienceFilters): Prisma.U
   } else {
     const p: Prisma.BusinessProfileWhereInput = {};
     if (f.province) p.province = ci(f.province);
-    if (f.district) p.district = ci(f.district);
-    if (f.city) p.city = ci(f.city);
+    // Many profiles only have the free-text `location` (onboarding doesn't
+    // fill structured city/district), so match that too.
+    const loc: Prisma.BusinessProfileWhereInput[] = [];
+    if (f.district) loc.push({ OR: [{ district: ci(f.district) }, { location: contains(f.district) }] });
+    if (f.city) loc.push({ OR: [{ city: ci(f.city) }, { location: contains(f.city) }] });
+    if (loc.length) p.AND = loc;
     if (f.verified) p.isVerified = f.verified === 'yes';
     if (f.categories?.length) p.categories = { hasSome: f.categories };
     if (f.representingType) p.representingType = f.representingType;

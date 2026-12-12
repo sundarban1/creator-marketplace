@@ -107,8 +107,8 @@ export async function searchRecipients(input: {
       select: {
         id: true, role: true, email: true, emailIsPlaceholder: true, isEmailVerified: true, phone: true, isPhoneVerified: true,
         isActive: true, suspendedAt: true, createdAt: true, marketingEmailsEnabled: true, marketingSmsEnabled: true,
-        creatorProfile: { select: { fullName: true, username: true, district: true, city: true, isVerified: true } },
-        businessProfile: { select: { businessName: true, district: true, city: true, isVerified: true } },
+        creatorProfile: { select: { fullName: true, username: true, district: true, city: true, location: true, isVerified: true } },
+        businessProfile: { select: { businessName: true, district: true, city: true, location: true, isVerified: true } },
       },
     }),
   ]);
@@ -126,7 +126,9 @@ export async function searchRecipients(input: {
         phone: u.phone,
         phoneVerified: u.isPhoneVerified,
         status: u.suspendedAt ? 'SUSPENDED' : u.isActive ? 'ACTIVE' : 'DEACTIVATED',
-        location: [p?.city, p?.district].filter(Boolean).join(', ') || null,
+        // Creator onboarding only fills the free-text `location`; structured
+        // city/district are often empty, so fall back to it.
+        location: [p?.city, p?.district].filter(Boolean).join(', ') || p?.location?.trim() || null,
         verified: p?.isVerified ?? false,
         marketingEmailsEnabled: u.marketingEmailsEnabled,
         marketingSmsEnabled: u.marketingSmsEnabled,
