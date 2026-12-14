@@ -33,6 +33,7 @@ const LIST_SELECT = {
   logoUrl:      true,
   website:      true,
   categories:   true,
+  defaultCreatorCategories: true,
   isVerified:   true,
   panDocStatus: true,
   companyRegDocStatus: true,
@@ -90,7 +91,9 @@ export class BusinessRepository {
     };
 
     if (params.category) {
-      where.categories = { has: params.category };
+      // Individuals carry their tags in defaultCreatorCategories — see
+      // displayBusinessCategories in business.dto.ts.
+      where.OR = [{ categories: { has: params.category } }, { defaultCreatorCategories: { has: params.category } }];
     }
 
     if (params.platform || (params.locations && params.locations.length > 0)) {
@@ -207,7 +210,7 @@ export class BusinessRepository {
     }
 
     if (params.category) {
-      conditions.push(Prisma.sql`${params.category} = ANY(b.categories)`);
+      conditions.push(Prisma.sql`(${params.category} = ANY(b.categories) OR ${params.category} = ANY(b."defaultCreatorCategories"))`);
     }
     if (params.platform || (params.locations && params.locations.length > 0)) {
       const campaignConditions: Prisma.Sql[] = [
@@ -244,6 +247,7 @@ export class BusinessRepository {
       OR b.address ILIKE ${`%${search}%`}
       OR similarity(b."businessName", ${search}) > 0.2
       OR EXISTS (SELECT 1 FROM unnest(b.categories) AS cat WHERE ${matchesAny(Prisma.sql`cat`, q.all)})
+      OR EXISTS (SELECT 1 FROM unnest(b."defaultCreatorCategories") AS cat WHERE ${matchesAny(Prisma.sql`cat`, q.all)})
       ${expandedTsq
         ? Prisma.sql`OR EXISTS (
             SELECT 1 FROM campaigns bc
@@ -319,6 +323,7 @@ export class BusinessRepository {
         website:              true,
         phone:                true,
         categories:           true,
+        defaultCreatorCategories: true,
         isVerified:           true,
         panDocStatus:         true,
         companyRegDocStatus:  true,

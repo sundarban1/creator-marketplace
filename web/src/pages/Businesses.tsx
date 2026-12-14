@@ -25,6 +25,14 @@ function businessStatus(b: ApiBusiness): string {
   return b.isVerified ? 'active' : 'pending';
 }
 
+// Onboarding saves an ORGANIZATION's picks to `categories` (INDUSTRY step) but
+// an INDIVIDUAL's to `defaultCreatorCategories` (INTERESTS step) — showing
+// only `categories` made every individual look like they never finished.
+function industryTags(b: ApiBusiness): { tags: string[]; isInterests: boolean } {
+  if (b.categories.length) return { tags: b.categories, isInterests: false };
+  return { tags: b.defaultCreatorCategories ?? [], isInterests: true };
+}
+
 function docStatus(status?: string | null): 'approved' | 'unapproved' {
   return status === 'APPROVED' ? 'approved' : 'unapproved';
 }
@@ -151,14 +159,18 @@ export function Businesses() {
     {
       key:    'categories',
       header: 'Industry',
-      render: (row: ApiBusiness) => (
-        <div className="flex flex-wrap gap-1">
-          {row.categories.slice(0, 2).map((c) => (
-            <span key={c} className="text-xs bg-gray-100 text-gray-700 px-2.5 py-1 rounded-full">{c}</span>
-          ))}
-          {row.categories.length === 0 && <span className="text-xs text-gray-400">—</span>}
-        </div>
-      ),
+      render: (row: ApiBusiness) => {
+        const { tags, isInterests } = industryTags(row);
+        return (
+          <div className="flex flex-wrap items-center gap-1">
+            {tags.slice(0, 2).map((c) => (
+              <span key={c} className="text-xs bg-gray-100 text-gray-700 px-2.5 py-1 rounded-full">{c}</span>
+            ))}
+            {tags.length > 0 && isInterests && <span className="text-[11px] text-gray-400">(interests)</span>}
+            {tags.length === 0 && <span className="text-xs text-gray-400">—</span>}
+          </div>
+        );
+      },
     },
     {
       key:    'location',
@@ -304,9 +316,9 @@ export function Businesses() {
                 { label: 'Events posted', value: viewing._count.campaigns },
                 { label: 'Description', value: viewing.description ?? '—' },
                 {
-                  label: 'Industry',
-                  value: viewing.categories.length
-                    ? <div className="flex flex-wrap gap-1">{viewing.categories.map((c) => <span key={c} className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full">{c}</span>)}</div>
+                  label: industryTags(viewing).isInterests && industryTags(viewing).tags.length ? 'Interests' : 'Industry',
+                  value: industryTags(viewing).tags.length
+                    ? <div className="flex flex-wrap gap-1">{industryTags(viewing).tags.map((c) => <span key={c} className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full">{c}</span>)}</div>
                     : '—',
                 },
               ],

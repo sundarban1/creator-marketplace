@@ -43,6 +43,10 @@ function duplicateMessage(target: unknown): string {
   return 'This already exists.';
 }
 
+// The one message clients ever see for a server-side fault (any 5xx). The real
+// cause goes to the logs/Sentry only — never to the user.
+export const SERVER_ERROR_MESSAGE = 'Oops! Something went wrong. Please try again.';
+
 export function validationSummary(errors: { message: string }[]): string {
   const unique = Array.from(new Set(errors.map((e) => e.message.trim()).filter(Boolean)));
   if (!unique.length) return 'Please check the details you entered.';
@@ -219,8 +223,8 @@ export function errorHandler(
     if (err.statusCode >= 500) reportToSentry(err, { event: LogEvent.HTTP_SERVER_ERROR, route: req.originalUrl, method: req.method });
     res.status(err.statusCode).json({
       success: false,
-      message: err.message,
       ...(err.data ? err.data : {}),
+      message: err.statusCode >= 500 ? SERVER_ERROR_MESSAGE : err.message,
     });
     return;
   }
@@ -230,16 +234,13 @@ export function errorHandler(
   reportToSentry(err, { event: LogEvent.HTTP_UNHANDLED_ERROR, route: req.originalUrl, method: req.method });
   res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
     success: false,
-    message:
-      process.env.NODE_ENV === 'production'
-        ? 'Something went wrong on our side. Please try again in a moment.'
-        : err.message,
+    message: SERVER_ERROR_MESSAGE,
   });
 }
 
 export function notFoundHandler(req: Request, res: Response): void {
   res.status(HttpStatus.NOT_FOUND).json({
     success: false,
-    message: `Route ${req.method} ${req.originalUrl} not found`,
+    message: SERVER_ERROR_MESSAGE,
   });
 }

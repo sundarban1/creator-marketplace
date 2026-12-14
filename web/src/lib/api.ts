@@ -549,6 +549,9 @@ export interface ApiBusiness {
   logoUrl?:     string | null;
   website?:     string | null;
   categories:   string[];
+  // INDIVIDUAL hirers skip the INDUSTRY onboarding step and pick creator
+  // interests instead — those land here, `categories` stays empty.
+  defaultCreatorCategories?: string[];
   isVerified:   boolean;
   // Admin marketplace-visibility switch — false hides the business and its
   // events/deals from creators and other businesses (owner can still log in).

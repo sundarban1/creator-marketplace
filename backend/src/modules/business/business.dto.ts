@@ -195,6 +195,16 @@ type RawBusinessProfile = {
   user?: { id: string; email: string; phone: string | null; role: string; isEmailVerified: boolean; isPhoneVerified: boolean } | null;
 };
 
+// What to show as a business's industry tags. ORGANIZATION onboarding saves
+// its INDUSTRY step to `categories`; INDIVIDUAL onboarding has no industry
+// step and saves its INTERESTS step to `defaultCreatorCategories` instead —
+// so individuals had nothing to show anywhere. Read-side fallback only, used by
+// every business response (own profile, public profile, listings); nothing is
+// written back. If an individual later saves industries, those win.
+export function displayBusinessCategories(b: { categories: string[]; defaultCreatorCategories?: string[] | null }): string[] {
+  return b.categories?.length ? b.categories : (b.defaultCreatorCategories ?? []);
+}
+
 export function toBusinessProfileDto(b: RawBusinessProfile): BusinessProfileDto {
   return {
     id:                  b.id,
@@ -205,7 +215,7 @@ export function toBusinessProfileDto(b: RawBusinessProfile): BusinessProfileDto 
     logoUrl:             b.logoUrl,
     coverImageUrl:       b.coverImageUrl ?? null,
     website:             b.website,
-    categories:          b.categories,
+    categories:          displayBusinessCategories(b),
     panNo:               b.panNo,
     location:            b.location,
     locationLat:         b.locationLat ?? null,
@@ -267,6 +277,7 @@ type RawPublicBusiness = {
   locationVisibility: 'EXACT' | 'CITY' | 'DISTRICT';
   socialLinks?: Prisma.JsonValue;
   categories: string[];
+  defaultCreatorCategories?: string[];
   isVerified: boolean;
   panDocStatus?: string;
   identityDocStatus?: string;
@@ -319,7 +330,7 @@ export function toPublicBusinessDto(b: RawPublicBusiness): PublicBusinessDto {
     district:            loc.district,
     city:                loc.city,
     socialLinks:         b.hideSocialLinks ? {} : ((b.socialLinks ?? {}) as Record<string, string>),
-    categories:          b.categories,
+    categories:          displayBusinessCategories(b),
     isVerified:          b.isVerified,
     fullyVerified:       b.user ? isBusinessFullyVerified(b.user, verificationInputs(b)) : false,
     showPublicProfile:   b.showPublicProfile,
@@ -351,6 +362,7 @@ type RawBusinessListItem = {
   logoUrl: string | null;
   website: string | null;
   categories: string[];
+  defaultCreatorCategories?: string[];
   isVerified: boolean;
   panDocStatus?: string;
   identityDocStatus?: string;
@@ -375,7 +387,7 @@ export function toBusinessListItemDto(b: RawBusinessListItem): BusinessListItemD
     description:  b.description,
     logoUrl:      b.logoUrl,
     website:      b.website,
-    categories:   b.categories,
+    categories:   displayBusinessCategories(b),
     isVerified:   b.isVerified,
     fullyVerified: b.user ? isBusinessFullyVerified(b.user, verificationInputs(b)) : false,
     city:         loc.city,
