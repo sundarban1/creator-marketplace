@@ -1680,6 +1680,10 @@ export const api = {
       request<ApiReferral>('PATCH', `/api/admin/referrals/${id}/release`),
 
     /** Admin "Log in as": a 1-hour access token for the business's own account. */
+    /** Admin "Log in as": a 1-hour access token for the creator's own account. */
+    impersonateCreator: (id: string) =>
+      request<{ accessToken: string; expiresAt: string; role: 'CREATOR'; displayName: string | null; user: unknown }>('POST', `/api/admin/creators/${id}/impersonate`),
+
     impersonateBusiness: (id: string) =>
       request<{ accessToken: string; expiresAt: string; businessName: string | null; user: unknown }>('POST', `/api/admin/businesses/${id}/impersonate`),
 

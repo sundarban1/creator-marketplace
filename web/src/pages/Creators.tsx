@@ -1,5 +1,6 @@
 import { useState, useEffect }      from 'react';
-import { Search, Eye, BarChart3, Trash2 } from 'lucide-react';
+import { Search, Eye, BarChart3, Trash2, LogIn } from 'lucide-react';
+import { encodeHandoff } from '../app/auth/ImpersonationHandoffScreen';
 import { useNavigate }   from 'react-router-dom';
 import { DataTable }     from '../components/DataTable';
 import { StatusBadge }   from '../components/StatusBadge';
@@ -48,6 +49,22 @@ export function Creators() {
   const creators = data?.data ?? [];
   const total    = data?.pagination?.total ?? creators.length;
   const totalPages = data?.pagination?.totalPages ?? 1;
+
+  // Admin "Log in as" — same flow as Businesses.tsx: open the tab inside the
+  // click (popup blockers), then point it at the handoff page with the token
+  // in the URL fragment once the backend has issued it.
+  async function loginAs(row: ApiCreator) {
+    const tab = window.open('', '_blank');
+    if (!tab) { showToast('Allow pop-ups for this site to open the creator account', false); return; }
+    tab.document.title = 'Opening creator account…';
+    try {
+      const res = await api.admin.impersonateCreator(row.id);
+      tab.location.href = `/impersonate#${encodeHandoff(res.data)}`;
+    } catch (e) {
+      tab.close();
+      showToast(e instanceof Error ? e.message : 'Could not log in as this creator', false);
+    }
+  }
 
   function showToast(msg: string, ok = true) {
     setToast({ msg, ok });
@@ -192,6 +209,7 @@ export function Creators() {
             icon={BarChart3}
             title="Analytics"
             onClick={() => navigate(`/admin/analytics/${row.user.id}`, { state: { name: row.fullName ?? row.user.email, email: row.user.email } })} />
+          <ActionButton icon={LogIn} title="Log in as this creator (new tab)" onClick={() => loginAs(row)} />
           <ActionButton variant="danger" icon={Trash2} title="Delete" onClick={() => setAction({ type: 'delete', creator: row })} />
         </div>
       ),

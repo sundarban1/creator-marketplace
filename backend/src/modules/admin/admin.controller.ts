@@ -522,6 +522,17 @@ export async function impersonateBusiness(req: Request, res: Response, next: Nex
   }
 }
 
+// POST /api/admin/creators/:id/impersonate — admin "Log in as" this creator
+export async function impersonateCreator(req: Request, res: Response, next: NextFunction) {
+  try {
+    if (req.user!.impersonatedBy) throw new AppError('Not allowed while impersonating', HttpStatus.FORBIDDEN);
+    const result = await service.impersonateCreator(req.params['id']!, req.user!.id);
+    return success(res, result, 'Impersonation session started');
+  } catch (err) {
+    next(err);
+  }
+}
+
 // PATCH /api/admin/businesses/:id/reject
 export async function rejectBusiness(req: Request, res: Response, next: NextFunction) {
   try {

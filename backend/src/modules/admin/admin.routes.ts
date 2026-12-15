@@ -36,6 +36,7 @@ import {
   verifyBusiness,
   setBusinessActive,
   impersonateBusiness,
+  impersonateCreator,
   setBusinessDocumentStatus,
   rejectBusiness,
   getProviderVerificationQueue,
@@ -66,6 +67,7 @@ router.get('/creators',  getCreators);
 router.patch('/creators/:id/verify', verifyCreator);
 router.patch('/creators/:id/documents/:doc', setCreatorDocumentStatus);
 router.patch('/creators/:id/reject', rejectCreator);
+router.post('/creators/:id/impersonate', impersonateCreator);
 router.get('/businesses', getBusinesses);
 router.patch('/businesses/:id/verify', verifyBusiness);
 router.patch('/businesses/:id/active', setBusinessActive);

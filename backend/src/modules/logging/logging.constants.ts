@@ -50,6 +50,7 @@ export const AuditAction = {
   BUSINESS_DEACTIVATED:     'business.deactivated',
   BUSINESS_ACTIVATED:       'business.activated',
   BUSINESS_IMPERSONATED:    'business.impersonated',
+  CREATOR_IMPERSONATED:     'creator.impersonated',
   ACCOUNT_DELETED_BY_ADMIN: 'account.deleted_by_admin',
   REPORT_REVIEWED:          'report.reviewed',
   // UGC moderation (modules/moderation) — one row per admin step on a report

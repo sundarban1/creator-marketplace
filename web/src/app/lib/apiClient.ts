@@ -89,9 +89,24 @@ const KEY_USER = 'kolab_user';
 // the session ends, so the tab never falls back to the shared session.
 const KEY_IMPERSONATION = 'kolab_impersonation';
 
+export type ImpersonatedRole = 'BUSINESS' | 'CREATOR';
+
 export interface ImpersonationInfo {
-  businessName: string | null;
+  /** Whose account this tab acts as. Missing on tabs opened before creator
+   *  impersonation existed — those were always businesses. */
+  role?: ImpersonatedRole;
+  displayName?: string | null;
+  /** Legacy (business-only) name field; read via impersonationLabel(). */
+  businessName?: string | null;
   expiresAt: string;
+}
+
+export function impersonatedRole(info: ImpersonationInfo): ImpersonatedRole {
+  return info.role ?? 'BUSINESS';
+}
+
+export function impersonationLabel(info: ImpersonationInfo): string | null {
+  return info.displayName ?? info.businessName ?? null;
 }
 
 export function getImpersonation(): ImpersonationInfo | null {

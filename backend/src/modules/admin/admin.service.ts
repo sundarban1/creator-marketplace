@@ -460,6 +460,40 @@ export class AdminService {
       accessToken,
       expiresAt: new Date(Date.now() + IMPERSONATION_TTL_SEC * 1000).toISOString(),
       businessName: business.businessName,
+      role: 'BUSINESS' as const,
+      displayName: business.businessName,
+      user: toUserDto(user),
+    };
+  }
+
+  /**
+   * Admin "Log in as" a creator — same contract as impersonateBusiness: a
+   * short-lived, silent, audited access token for the creator's own account.
+   */
+  async impersonateCreator(creatorId: string, adminUserId: string) {
+    const creator = await prisma.creatorProfile.findUnique({
+      where: { id: creatorId },
+      select: { id: true, userId: true, fullName: true },
+    });
+    if (!creator) throw new AppError('Creator not found', HttpStatus.NOT_FOUND);
+    const user = await new AuthRepository().findUserById(creator.userId);
+    if (!user || user.role !== 'CREATOR') throw new AppError('Creator account not found', HttpStatus.NOT_FOUND);
+
+    const accessToken = signImpersonationToken({ id: user.id, email: user.email, role: user.role }, adminUserId);
+    logAudit({
+      userId:      user.id,
+      actorType:   'ADMIN',
+      action:      AuditAction.CREATOR_IMPERSONATED,
+      entityType:  EntityType.CREATOR_PROFILE,
+      entityId:    creator.id,
+      performedBy: adminUserId,
+      metadata:    { expiresInSec: IMPERSONATION_TTL_SEC },
+    });
+    return {
+      accessToken,
+      expiresAt: new Date(Date.now() + IMPERSONATION_TTL_SEC * 1000).toISOString(),
+      role: 'CREATOR' as const,
+      displayName: creator.fullName,
       user: toUserDto(user),
     };
   }
