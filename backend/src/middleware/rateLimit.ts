@@ -1,4 +1,4 @@
-import rateLimit, { type Options } from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator, type Options } from 'express-rate-limit';
 import { RedisStore } from 'rate-limit-redis';
 import type { Express, Request } from 'express';
 import { env } from '../config/env';
@@ -6,6 +6,7 @@ import { getCachedSettings } from '../utils/settingsCache';
 import { getRedis } from '../config/redis';
 import { logger } from '../config/logger';
 import prisma from '../prisma';
+import { verifyAccessToken } from '../utils/jwt';
 
 // Same dev-vs-prod relaxation rationale as the other static limiters in
 // app.ts: a single dev's dashboard (React StrictMode double-invoking effects,
@@ -127,6 +128,8 @@ export const apiLimiter = limiter({
   message: { success: false, message: 'Too many requests. Please slow down.' },
   standardHeaders: true,
   legacyHeaders: false,
+  // Per signed-in user, not per IP — see userOrIpKey (CGNAT shared IPs).
+  keyGenerator: userOrIpKey('api'),
   // Skip health checks and messaging routes (chat needs high-frequency polling),
   // or the whole limiter if the admin has turned it off.
   skip: async (req: Request) => {
@@ -223,10 +226,33 @@ const messagingLimiter = limiter({
   legacyHeaders: false,
 });
 
+// Upload limiters are mounted with app.use() ahead of the routers, so
+// `authenticate` hasn't run yet and req.user is empty. Keying by IP alone made
+// every user behind one public address share a single budget — Nepali mobile
+// carriers put huge numbers of subscribers behind carrier-grade NAT, so real
+// users hit "Too many upload requests." on their first avatar upload (Sentry,
+// iOS build 48, 2026-12-16). Verify the bearer token here and key per user;
+// fall back to IP only for missing/invalid tokens (which `authenticate` then
+// rejects with a 401 before any multipart parsing anyway).
+function userOrIpKey(prefix: string) {
+  return (req: Request): string => {
+    const header = req.headers.authorization;
+    if (header?.startsWith('Bearer ')) {
+      try {
+        return `${prefix}:u:${verifyAccessToken(header.slice(7)).id}`;
+      } catch {
+        // invalid/expired — fall through to IP
+      }
+    }
+    return `${prefix}:ip:${ipKeyGenerator(req.ip ?? '')}`;
+  };
+}
+
 // Upload endpoints need a higher limit (multipart payloads)
 const uploadLimiter = limiter({
   windowMs: 60 * 1000,
   max: 20,
+  keyGenerator: userOrIpKey('upload'),
   message: { success: false, message: 'Too many upload requests.' },
   standardHeaders: true,
   legacyHeaders: false,
