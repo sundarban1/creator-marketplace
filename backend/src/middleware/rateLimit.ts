@@ -258,10 +258,16 @@ const uploadLimiter = limiter({
   legacyHeaders: false,
 });
 
-// AI generation is slow/costly — keep this tight
+// AI generation is slow/costly — keep this tight, but key it PER USER (same
+// CGNAT reasoning as uploadLimiter above). Keyed by IP with max 5, every
+// business behind one carrier address shared a single 5/min budget, and the
+// guided paid-campaign flow alone makes several calls (generate → refine →
+// suggest-description → transcribe), so creators hit "Too many AI generation
+// requests" on their first campaign.
 const aiGenerateLimiter = limiter({
   windowMs: 60 * 1000,
-  max: 5,
+  max: isProd ? 20 : 100,
+  keyGenerator: userOrIpKey('ai'),
   message: { success: false, message: 'Too many AI generation requests. Please wait a moment.' },
   standardHeaders: true,
   legacyHeaders: false,
