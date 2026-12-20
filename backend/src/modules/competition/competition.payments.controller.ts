@@ -3,6 +3,7 @@ import { success } from '../../utils/response';
 import { AppError } from '../../middleware/error';
 import { env, frontendBaseUrl } from '../../config/env';
 import { logger } from '../../config/logger';
+import { sendAppRedirect } from '../../utils/appRedirect';
 import { buildEsewaCheckoutHtml, decodeEsewaResponse, esewaCheckoutCsp } from '../../utils/esewa';
 import { competitionPaymentService as pay, kolabPaymentsEnabled, availableProviders } from './competition.payments.service';
 import type { PaymentsAdminListQuery } from './competition.payments.schema';
@@ -39,7 +40,7 @@ function redirectResult(res: Response, gateway: 'khalti' | 'esewa', platform: 'w
   const qs = new URLSearchParams({ success: String(outcome === 'success') });
   if (outcome === 'pending') qs.set('pending', 'true');
   if (error) qs.set('error', error);
-  res.redirect(`${env.APP_SCHEME}://${gateway}-callback?${qs.toString()}`);
+  sendAppRedirect(res, `${env.APP_SCHEME}://${gateway}-callback?${qs.toString()}`);
 }
 
 const outcomeOf = (o: string): Outcome => (o === 'SUCCEEDED' ? 'success' : o === 'PENDING' ? 'pending' : 'failed');

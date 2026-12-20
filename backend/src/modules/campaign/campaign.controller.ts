@@ -20,6 +20,7 @@ import { buildConnectIpsCheckoutHtml, connectIpsCheckoutCsp, platformFromTxnId }
 import type { SubmitReviewInput, DeliverableVideoSignatureRequestInput, DeliverableVideoCompleteInput, RenameDeliverableVideoInput, AskEventQuestionInput, AnswerEventQuestionInput } from './campaign.schema';
 
 import { HttpStatus } from '../../constants/httpStatus';
+import { sendAppRedirect } from '../../utils/appRedirect';
 
 const campaignService = new CampaignService();
 const FEATURE_IMAGE_TRANSFORMATION = [{ width: 800, height: 450, crop: 'fill' }];
@@ -583,7 +584,7 @@ export class CampaignController {
       }
       const qs = new URLSearchParams({ success: String(result.success) });
       if (result.error) qs.set('error', result.error);
-      res.redirect(`${redirectBase}?${qs.toString()}`);
+      sendAppRedirect(res, `${redirectBase}?${qs.toString()}`);
     };
 
     logger.info({ event: LogEvent.PAYMENT_KHALTI_CALLBACK_RECEIVED, appId, hasPidx: !!pidx, platform }, 'Khalti callback hit');
@@ -727,7 +728,7 @@ export class CampaignController {
     }
     const qs = new URLSearchParams({ success: String(result.success) });
     if (result.error) qs.set('error', result.error);
-    res.redirect(`${env.APP_SCHEME}://esewa-callback?${qs.toString()}`);
+    sendAppRedirect(res, `${env.APP_SCHEME}://esewa-callback?${qs.toString()}`);
   }
 
   async initiateConnectIpsPayment(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -815,7 +816,7 @@ export class CampaignController {
     const qs = new URLSearchParams({ success: String(result.outcome === 'success') });
     if (result.outcome === 'pending') qs.set('pending', 'true');
     if (result.error) qs.set('error', result.error);
-    res.redirect(`${env.APP_SCHEME}://connectips-callback?${qs.toString()}`);
+    sendAppRedirect(res, `${env.APP_SCHEME}://connectips-callback?${qs.toString()}`);
   }
 
   async getApplicationActivity(req: Request, res: Response, next: NextFunction): Promise<void> {

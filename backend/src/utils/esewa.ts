@@ -12,6 +12,7 @@ import { HttpStatus } from '../constants/httpStatus';
 // with a signed, base64-encoded result — every field below mirrors what their
 // docs call the "signed_field_names" set for the default form/response shape.
 const SIGNED_FIELD_NAMES = 'total_amount,transaction_uuid,product_code';
+const ESEWA_STATUS_TIMEOUT_MS = 20_000;
 
 export type EsewaFormFields = {
   amount: string;
@@ -208,7 +209,10 @@ export async function checkEsewaStatus(params: {
 
   let res: Response;
   try {
-    res = await fetch(url.toString());
+    // Bounded: this runs inside the success-callback request the user's
+    // browser is waiting on — an unresponsive eSewa status API used to leave
+    // the checkout tab hanging on our callback URL indefinitely.
+    res = await fetch(url.toString(), { signal: AbortSignal.timeout(ESEWA_STATUS_TIMEOUT_MS) });
   } catch (err) {
     // Network/transport failure talking to eSewa at all — unexpected and
     // actionable, worth a Sentry alert (unlike a merely-declined payment).
