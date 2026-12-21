@@ -895,6 +895,7 @@ export interface ApiApplication {
   status:        string;
   workStatus:    string;
   paymentStatus: string;
+  paymentMethod?: string | null;
   createdAt:     string;
   updatedAt:     string;
   deliverableVideos?: ApiDeliverableVideo[];
@@ -1777,6 +1778,11 @@ export const api = {
     disputes: (params?: { page?: number; limit?: number; status?: string }) =>
       request<ApiAdminDispute[]>('GET', '/api/admin/disputes', undefined,
         params as Record<string, string | number | undefined>),
+
+    // Business paid Kolab outside the app (bank deposit / eSewa wallet) — marks
+    // this creator's slot funded, same as an in-app payment.
+    recordOfflinePayment: (applicationId: string, method: 'bank_transfer' | 'esewa_wallet') =>
+      request<{ success: true }>('POST', `/api/admin/applications/${applicationId}/record-payment`, { method }),
 
     resolveDispute: (id: string, body: { outcome: DisputeResolution; note: string; creatorAmount?: number; businessAmount?: number }) =>
       request<ApiAdminDispute>('POST', `/api/admin/disputes/${id}/resolve`, body),

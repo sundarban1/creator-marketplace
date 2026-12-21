@@ -35,7 +35,8 @@ import { getEscrowTimings, deadlineFromNow } from './escrow-config';
 import { createRefundRequestInTx, REFUND_REASON } from '../refund/refund.core';
 import { assertApplicationWindowOpen, expireOpenInvitations } from './proposal-deadline.service';
 import { escrowService, lockApplication } from './escrow.service';
-import { ActivityAction, EntityType } from '../logging/logging.constants';
+import { ActivityAction, AuditAction, EntityType } from '../logging/logging.constants';
+import { logAudit } from '../logging/audit.service';
 import { translateFields, translateMany } from '../../utils/translation';
 import { haversineKm } from '../../utils/geo';
 import { env, frontendBaseUrl } from '../../config/env';
@@ -145,6 +146,11 @@ function assertDeliverableOpenForSubmission(app: { workStatus: string; contentDe
 // Payment methods backed by a real gateway — these must finalize through
 // their own verified callback, never payForApplication's instant path.
 const GATEWAY_METHODS = new Set(['esewa', 'khalti', 'connectips']);
+
+// Money the business deposited into Kolab's own bank account / eSewa wallet
+// outside the app; an admin records it (CampaignService.recordOfflinePayment).
+export const OFFLINE_PAYMENT_METHODS = ['bank_transfer', 'esewa_wallet'] as const;
+export type OfflinePaymentMethod = typeof OFFLINE_PAYMENT_METHODS[number];
 
 // connectIPS reconciliation window: an open attempt is first re-checked after a
 // few minutes (time to finish OTP), and given up on after a day.
@@ -2362,6 +2368,86 @@ export class CampaignService {
     }
     if (funding === 'late') {
       throw new AppError(getDict().campaign.paymentAfterSelectionExpired, HttpStatus.CONFLICT);
+    }
+
+    return { success: true };
+  }
+
+  // Admin records a payment the business made to Kolab outside the app
+  // (deposit into Kolab's bank account or eSewa wallet). Same funding path as
+  // any gateway payment: escrow goes HELD, and the money reaches the creator's
+  // wallet through the normal approve → auto-release flow. On top of the usual
+  // creator notification, the creator is emailed and the business is told the
+  // payment for this creator was received.
+  async recordOfflinePayment(appId: string, adminUserId: string, method: string) {
+    if (!(OFFLINE_PAYMENT_METHODS as readonly string[]).includes(method)) {
+      throw new AppError(`method must be one of ${OFFLINE_PAYMENT_METHODS.join(', ')}`, HttpStatus.BAD_REQUEST);
+    }
+    const application = await this.repo.findApplicationById(appId);
+    if (!application) throw new AppError(getDict().campaign.applicationNotFound, HttpStatus.NOT_FOUND);
+    const campaign = application.campaign;
+    if (campaign.campaignType !== 'PAID_CAMPAIGN') {
+      throw new AppError('Free events have no payment to record', HttpStatus.BAD_REQUEST);
+    }
+    if (application.status !== 'ACCEPTED') throw new AppError(getDict().campaign.creatorMustBeAcceptedFirst, HttpStatus.BAD_REQUEST);
+    if (application.paymentStatus === 'PAID' || application.paymentStatus === 'RELEASED') {
+      throw new AppError(getDict().campaign.paymentAlreadyMadeForApplication, HttpStatus.BAD_REQUEST);
+    }
+
+    const business      = campaign.business;
+    const businessName  = business.businessName ?? 'Business';
+    const creatorUserId = application.creator?.userId;
+    const creatorName   = application.creator?.fullName ?? 'Creator';
+
+    const funding = await this.finalizeApplicationPayment({
+      appId,
+      campaignId:     campaign.id,
+      campaignTitle:  campaign.title,
+      businessId:     business.id,
+      businessUserId: business.userId,
+      businessName,
+      creatorId:      application.creatorId,
+      creatorUserId,
+      proposedRate:   application.proposedRate,
+      method,
+    });
+    if (funding === 'already') {
+      throw new AppError(getDict().campaign.paymentAlreadyMadeForApplication, HttpStatus.BAD_REQUEST);
+    }
+    // finalizeApplicationPayment only reports 'late' after a state change it
+    // made under lock — unreachable here since we checked ACCEPTED above, but
+    // a concurrent sweep could expire it in between.
+    if (funding === 'late') {
+      throw new AppError(getDict().campaign.paymentAfterSelectionExpired, HttpStatus.CONFLICT);
+    }
+
+    logAudit({
+      userId:     adminUserId,
+      actorType:  'ADMIN',
+      campaignId: campaign.id,
+      action:     AuditAction.ADMIN_OFFLINE_PAYMENT_RECORDED,
+      entityType: EntityType.APPLICATION,
+      entityId:   appId,
+      metadata:   { campaignId: campaign.id, amount: application.proposedRate, method, businessId: business.id },
+    });
+
+    notificationService.create({
+      userId:  business.userId,
+      type:    'payment_released',
+      title:   `Payment received for ${creatorName}`,
+      body:    `Kolab has received your payment of Rs. ${application.proposedRate.toLocaleString()} for ${creatorName} on "${campaign.title}". It's now secured with Kolab and the creator can start working.`,
+      refId:   campaign.id,
+      refType: 'campaign',
+    }).catch(() => {});
+
+    if (creatorUserId) {
+      const creatorEmail = (await this.repo.getUserEmails([creatorUserId])).get(creatorUserId);
+      if (creatorEmail) {
+        const { creatorConfirmWindowHours } = await getEscrowTimings();
+        sendPaymentSecuredEmail(
+          creatorEmail, creatorName, campaign.title, businessName, application.proposedRate, creatorConfirmWindowHours,
+        ).catch(() => {});
+      }
     }
 
     return { success: true };

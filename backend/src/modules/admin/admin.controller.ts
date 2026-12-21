@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { CampaignStatus, ReferralStatus } from '@prisma/client';
 import { AdminService } from './admin.service';
+import { CampaignService } from '../campaign/campaign.service';
 import { analyticsService } from '../analytics/analytics.service';
 import { success, paginated } from '../../utils/response';
 import { AppError } from '../../middleware/error';
@@ -16,6 +17,7 @@ import {
 } from '../../utils/email';
 
 const service = new AdminService();
+const campaignService = new CampaignService();
 
 function parsePagination(req: Request): { page: number; limit: number } {
   const page  = Math.max(1, parseInt(req.query['page']  as string) || 1);
@@ -619,6 +621,19 @@ export async function resolveDispute(req: Request, res: Response, next: NextFunc
       businessAmount,
     });
     return success(res, result, 'Dispute resolved');
+  } catch (err) {
+    next(err);
+  }
+}
+
+// POST /api/admin/applications/:id/record-payment — body { method }
+// The business paid Kolab outside the app (bank deposit / eSewa wallet); marks
+// this creator's slot funded exactly like an in-app payment.
+export async function recordOfflinePayment(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { method } = (req.body ?? {}) as { method?: string };
+    const result = await campaignService.recordOfflinePayment(req.params.id!, req.user!.id, method ?? '');
+    return success(res, result, 'Payment recorded');
   } catch (err) {
     next(err);
   }

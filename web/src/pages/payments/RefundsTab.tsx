@@ -189,7 +189,7 @@ export function RefundsTab() {
         </select>
         <select value={paymentMethod} onChange={(e) => { setPaymentMethod(e.target.value); setPage(1); }} className={inputCls} aria-label="Payment method">
           <option value="">All payment methods</option>
-          {['esewa', 'khalti', 'connectips', 'credits'].map((m) => <option key={m} value={m}>{m}</option>)}
+          {['esewa', 'khalti', 'connectips', 'credits', 'bank_transfer', 'esewa_wallet'].map((m) => <option key={m} value={m}>{m}</option>)}
         </select>
         <label className="text-xs text-gray-500 flex items-center gap-1">From <input type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} className={inputCls} /></label>
         <label className="text-xs text-gray-500 flex items-center gap-1">To <input type="date" value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} className={inputCls} /></label>

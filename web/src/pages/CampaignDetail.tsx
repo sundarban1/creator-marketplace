@@ -11,6 +11,7 @@ import { StatusBadge }  from '../components/StatusBadge';
 import { Avatar }       from '../components/Avatar';
 import { EditEventModal } from '../components/EditEventModal';
 import { EventReviewPanel } from '../components/EventReviewPanel';
+import { ConfirmModal } from '../components/ConfirmModal';
 import { api, type ApiCampaignDetail, type ApiApplication } from '../lib/api';
 import { useApi }       from '../lib/useApi';
 import { displayEmailOrPhone, displayBusinessName } from '../lib/identity';
@@ -161,8 +162,18 @@ function buildTimeline(campaign: ApiCampaignDetail) {
 
 // ── Application row ───────────────────────────────────────────────────────────
 
-function ApplicationRow({ app, commissionRate, roleName }: {
+const OFFLINE_METHOD_LABEL: Record<string, string> = {
+  bank_transfer: 'Bank transfer',
+  esewa_wallet:  'eSewa wallet',
+};
+
+function ApplicationRow({ app, commissionRate, roleName, canRecordPayment, onPaid, toast }: {
   app: ApiApplication;
+  // Paid campaign + accepted + not yet funded: the business may have paid
+  // Kolab outside the app, and an admin records it here.
+  canRecordPayment: boolean;
+  onPaid: () => void;
+  toast: (msg: string, ok?: boolean) => void;
   commissionRate?: number | null;
   // Category name of the requirement app.requirementId points to — undefined
   // for simple single-category campaigns, where there's nothing to label.
@@ -170,7 +181,26 @@ function ApplicationRow({ app, commissionRate, roleName }: {
 }) {
   const [expanded, setExpanded] = useState(false);
   const [playingVideo, setPlayingVideo] = useState<{ url: string; label: string } | null>(null);
+  const [payOpen, setPayOpen]     = useState(false);
+  const [payMethod, setPayMethod] = useState<'bank_transfer' | 'esewa_wallet'>('bank_transfer');
+  const [paying, setPaying]       = useState(false);
   const name = app.creator.fullName ?? displayEmailOrPhone(app.creator.user.email);
+  const isUnpaid = app.paymentStatus !== 'PAID' && app.paymentStatus !== 'RELEASED';
+  const showPay  = canRecordPayment && app.status === 'ACCEPTED' && isUnpaid;
+
+  async function recordPayment() {
+    setPaying(true);
+    try {
+      await api.admin.recordOfflinePayment(app.id, payMethod);
+      setPayOpen(false);
+      toast(`Payment recorded for ${name}.`);
+      onPaid();
+    } catch (e) {
+      toast((e as Error).message ?? 'Failed to record payment.', false);
+    } finally {
+      setPaying(false);
+    }
+  }
   const initials = name.slice(0, 2).toUpperCase();
 
   return (
@@ -206,6 +236,19 @@ function ApplicationRow({ app, commissionRate, roleName }: {
             {appStatusIcon(app.status)}
             <StatusBadge status={appStatusBadge(app.status)} />
           </div>
+          {showPay && (
+            <button
+              onClick={(e) => { e.stopPropagation(); setPayOpen(true); }}
+              className="flex items-center gap-1 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 px-2.5 py-1 rounded-lg transition-colors"
+            >
+              <Wallet size={12} /> Pay
+            </button>
+          )}
+          {app.paymentStatus === 'PAID' && (
+            <span className="flex items-center gap-1 text-xs font-medium text-indigo-600 bg-indigo-50 px-2 py-1 rounded-lg border border-indigo-200">
+              <CheckCircle2 size={12} /> Paid{app.paymentMethod && OFFLINE_METHOD_LABEL[app.paymentMethod] ? ` · ${OFFLINE_METHOD_LABEL[app.paymentMethod]}` : ''}
+            </span>
+          )}
           {app.paymentStatus === 'RELEASED' && (
             <span className="flex items-center gap-1 text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-200">
               <CheckCircle2 size={12} /> Paid
@@ -305,6 +348,29 @@ function ApplicationRow({ app, commissionRate, roleName }: {
         </div>
       )}
       <VideoPlayerModal video={playingVideo} onClose={() => setPlayingVideo(null)} />
+      <ConfirmModal
+        open={payOpen}
+        variant="success"
+        title={`Record payment for ${name}?`}
+        body={`Confirm the business has deposited NPR ${app.proposedRate.toLocaleString()} into Kolab's account for this creator. It will be marked paid and held with Kolab like any in-app payment; the creator is notified and emailed, and the business is told the payment was received.`}
+        confirmLabel="Mark as paid"
+        loading={paying}
+        extra={
+          <label className="block text-sm">
+            <span className="font-medium text-gray-700">Received via</span>
+            <select
+              value={payMethod}
+              onChange={(e) => setPayMethod(e.target.value as 'bank_transfer' | 'esewa_wallet')}
+              className="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"
+            >
+              <option value="bank_transfer">Bank transfer</option>
+              <option value="esewa_wallet">eSewa wallet</option>
+            </select>
+          </label>
+        }
+        onConfirm={recordPayment}
+        onCancel={() => setPayOpen(false)}
+      />
     </div>
   );
 }
@@ -649,6 +715,9 @@ export function CampaignDetail() {
                     app={app}
                     commissionRate={campaign.commissionRate}
                     roleName={campaign.requirements?.find((r) => r.id === app.requirementId)?.category.name}
+                    canRecordPayment={campaign.campaignType !== 'OPEN_EVENT'}
+                    onPaid={refetch}
+                    toast={showToast}
                   />
                 ))}
               </div>

@@ -68,6 +68,9 @@ export const AuditAction = {
   WITHDRAWAL_REJECTED:      'withdrawal.rejected',
   WITHDRAWAL_CANCELLED:     'withdrawal.cancelled',
   DISPUTE_RESOLVED:         'dispute.resolved',
+  // Admin marked an application paid for money the business deposited into
+  // Kolab's bank account / eSewa wallet outside the app.
+  ADMIN_OFFLINE_PAYMENT_RECORDED: 'payment.offline_recorded',
   // Competitions — written inside the same transaction as the change they
   // record (see competition.service.ts audit()).
   COMPETITION_CREATED:             'competition.created',

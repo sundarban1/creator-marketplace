@@ -47,6 +47,7 @@ import {
   getPayments,
   getDisputes,
   resolveDispute,
+  recordOfflinePayment,
 } from './admin.controller';
 
 const router = Router();
@@ -91,6 +92,7 @@ router.post('/campaigns/:id/approve', approveCampaign);
 router.post('/campaigns/:id/reject', rejectCampaign);
 router.post('/campaigns/:id/request-changes', requestCampaignChanges);
 router.delete('/campaigns/:id', deleteCampaign);
+router.post('/applications/:id/record-payment', recordOfflinePayment);
 
 router.get('/analytics/:userId', getUserAnalytics);
 
