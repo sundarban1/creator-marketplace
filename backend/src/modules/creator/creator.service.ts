@@ -2,6 +2,7 @@ import { randomUUID, randomBytes, createHash } from 'crypto';
 import { screenContent, enforceScreen } from '../../moderation/contentScreening';
 import { hiddenFor, isBlockedEitherWay } from '../moderation/block.service';
 import OpenAI from 'openai';
+import { OPENAI_MODEL, logAiFailure } from '../../utils/openaiModel';
 import { AppError } from '../../middleware/error';
 import { getDict } from '../../i18n';
 import { logger } from '../../config/logger';
@@ -396,7 +397,6 @@ function cityTier(candidateCity: string | null | undefined, priorityCity: string
   return candidateCity ? 1 : 2;
 }
 
-const BIO_MODEL = 'gpt-5-mini';
 const BIO_REQUEST_TIMEOUT_MS = 12_000;
 
 interface CreatorBioFacts {
@@ -429,9 +429,9 @@ async function generateCreatorBio(facts: CreatorBioFacts): Promise<string> {
   try {
     const client = new OpenAI({ apiKey: env.OPENAI_API_KEY, timeout: BIO_REQUEST_TIMEOUT_MS, maxRetries: 1 });
     const response = await client.chat.completions.create({
-      model: BIO_MODEL,
+      model: OPENAI_MODEL,
       max_completion_tokens: 220,
-      reasoning_effort: 'minimal',
+      reasoning_effort: 'none',
       verbosity: 'low',
       messages: [
         {
@@ -448,7 +448,7 @@ async function generateCreatorBio(facts: CreatorBioFacts): Promise<string> {
     if (text.length < 10) throw new Error('AI bio was too short');
     return text.slice(0, 500);
   } catch (err) {
-    logger.warn({ err: err instanceof Error ? err.message : err }, 'OpenAI unavailable — falling back to templated bio');
+    logAiFailure(err, 'OpenAI unavailable — falling back to templated bio');
     return fallbackCreatorBio(facts);
   }
 }

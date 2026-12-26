@@ -1,4 +1,5 @@
 import OpenAI from 'openai';
+import { OPENAI_MODEL, logAiFailure } from '../../utils/openaiModel';
 import { CategoryScope } from '@prisma/client';
 import { env } from '../../config/env';
 import { logger } from '../../config/logger';
@@ -142,7 +143,6 @@ function pickDummyDescription(input: SuggestDescriptionInput, language: string):
   return wantsNepaliFallback(haystack, language) && matched.ne ? matched.ne.text : matched.text;
 }
 
-const MODEL = 'gpt-5-mini';
 // The whole server-side budget has to finish INSIDE the mobile client's own
 // abort deadline for this route (80s, see mobile/src/services/campaign.ts) —
 // otherwise a transient OpenAI hiccup makes the SDK retry past the phone's
@@ -150,13 +150,13 @@ const MODEL = 'gpt-5-mini';
 // template instead of the dummy draft this service would have returned.
 // The SDK applies `timeout` PER ATTEMPT, so this is a per-attempt figure:
 // 35s x 2 attempts + ~0.5s backoff lands at ~71s worst case, under 80s.
-// Sized for DRAFT_REASONING_EFFORT below rather than for 'minimal' — a draft
+// Sized for DRAFT_REASONING_EFFORT below rather than for no reasoning — a draft
 // that arrives a few seconds later but names the right date and venue beats a
 // fast one the brand has to correct field by field.
 const REQUEST_TIMEOUT_MS = 35_000;
 const MAX_RETRIES = 1;
 
-// 'minimal' was leaving the model no room to actually reason over a brief that
+// Minimal reasoning was leaving the model no room to actually reason over a brief that
 // carries several interacting constraints at once — resolving spoken timing
 // against today's date, splitting a single stated budget across roles, picking
 // benefits/exchange options from fixed enums — and it showed up as drafts that
@@ -167,7 +167,7 @@ const DRAFT_REASONING_EFFORT = 'low' as const;
 // The description rewrite is a single short paragraph with no constraints to
 // reason over, and it runs against the mobile client's DEFAULT 30s deadline
 // (campaignService.suggestDescription passes no override) — so it keeps the
-// old minimal/fast settings and a budget that fits inside 30s.
+// no-reasoning/fast settings and a budget that fits inside 30s.
 const DESCRIPTION_TIMEOUT_MS = 12_000;
 
 // The straggler-localization repair (see localizeStragglers) runs AFTER the
@@ -412,9 +412,9 @@ export class CampaignAiService {
 
       const client = new OpenAI({ apiKey: env.OPENAI_API_KEY, timeout: DESCRIPTION_TIMEOUT_MS, maxRetries: MAX_RETRIES });
       const response = await client.chat.completions.create({
-        model: MODEL,
+        model: OPENAI_MODEL,
         max_completion_tokens: 300,
-        reasoning_effort: 'minimal',
+        reasoning_effort: 'none',
         verbosity: 'low',
         messages: [
           { role: 'system', content: buildDescriptionSystemPrompt(language) },
@@ -426,7 +426,7 @@ export class CampaignAiService {
       if (description.length < 10) throw new Error('AI description was too short');
       return description;
     } catch (err) {
-      logger.warn({ err: err instanceof Error ? err.message : err }, 'OpenAI unavailable — falling back to dummy description');
+      logAiFailure(err, 'OpenAI unavailable — falling back to dummy description');
       return pickDummyDescription(input, language);
     }
   }
@@ -455,7 +455,7 @@ export class CampaignAiService {
       draft = await this.localizeStragglers(draft, CAMPAIGN_LOCALIZED_KEYS);
     } catch (err) {
       if (err instanceof CampaignIntentError) throw err;
-      logger.warn({ err: err instanceof Error ? err.message : err }, 'OpenAI unavailable — falling back to dummy campaign draft');
+      logAiFailure(err, 'OpenAI unavailable — falling back to dummy campaign draft');
       draft = pickDummyDraft(prompt, language);
       aiFallback = true;
     }
@@ -515,7 +515,7 @@ export class CampaignAiService {
       draft = await this.localizeStragglers(draft, EVENT_LOCALIZED_KEYS);
     } catch (err) {
       if (err instanceof CampaignIntentError) throw err;
-      logger.warn({ err: err instanceof Error ? err.message : err }, 'OpenAI unavailable — falling back to dummy event draft');
+      logAiFailure(err, 'OpenAI unavailable — falling back to dummy event draft');
       draft = pickDummyEventDraft(prompt, language);
       aiFallback = true;
     }
@@ -569,9 +569,9 @@ export class CampaignAiService {
         ? "the business's own short description of what they need creators for"
         : 'the campaign description creators will read';
       const response = await client.chat.completions.create({
-        model: MODEL,
+        model: OPENAI_MODEL,
         max_completion_tokens: 400,
-        reasoning_effort: 'minimal',
+        reasoning_effort: 'none',
         verbosity: 'low',
         messages: [
           {
@@ -587,7 +587,7 @@ ${buildLanguageInstruction(language, ['the rewritten text'])}`,
       if (text.length < 10 || text === input.text.trim()) return { suggestion: null };
       return { suggestion: text };
     } catch (err) {
-      logger.warn({ err: err instanceof Error ? err.message : err }, 'improveText unavailable');
+      logAiFailure(err, 'improveText unavailable');
       return { suggestion: null };
     }
   }
@@ -599,9 +599,9 @@ ${buildLanguageInstruction(language, ['the rewritten text'])}`,
     try {
       const client = new OpenAI({ apiKey: env.OPENAI_API_KEY, timeout: DESCRIPTION_TIMEOUT_MS, maxRetries: MAX_RETRIES });
       const response = await client.chat.completions.create({
-        model: MODEL,
+        model: OPENAI_MODEL,
         max_completion_tokens: 600,
-        reasoning_effort: 'minimal',
+        reasoning_effort: 'none',
         verbosity: 'low',
         messages: [
           {
@@ -622,7 +622,7 @@ ${buildLanguageInstruction(language, ['your answer'])}`,
       if (answer.length < 5) return fallback();
       return { answer, fallback: false };
     } catch (err) {
-      logger.warn({ err: err instanceof Error ? err.message : err }, 'askKolab unavailable — FAQ fallback');
+      logAiFailure(err, 'askKolab unavailable — FAQ fallback');
       return fallback();
     }
   }
@@ -679,9 +679,9 @@ ${buildLanguageInstruction(language, ['your answer'])}`,
     try {
       const client = new OpenAI({ apiKey: env.OPENAI_API_KEY, timeout: REPAIR_TIMEOUT_MS, maxRetries: 0 });
       const response = await client.chat.completions.create({
-        model: MODEL,
+        model: OPENAI_MODEL,
         max_completion_tokens: 1500,
-        reasoning_effort: 'minimal',
+        reasoning_effort: 'none',
         verbosity: 'low',
         response_format: { type: 'json_object' },
         messages: [
@@ -727,7 +727,7 @@ ${buildLanguageInstruction(language, ['your answer'])}`,
   private async callModel(systemPrompt: string, prompt: string): Promise<string> {
     const client = new OpenAI({ apiKey: env.OPENAI_API_KEY, timeout: REQUEST_TIMEOUT_MS, maxRetries: MAX_RETRIES });
     const response = await client.chat.completions.create({
-      model: MODEL,
+      model: OPENAI_MODEL,
       // Reasoning tokens are billed against this same ceiling, so raising the
       // effort tier above without raising this would let a hard brief spend its
       // whole allowance thinking and return an empty/truncated body — which

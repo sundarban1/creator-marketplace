@@ -116,6 +116,8 @@ const envSchema = z.object({
   R2_PUBLIC_URL: z.string().optional(),
   R2_PRESIGNED_URL_EXPIRY: z.string().default('900'),
   OPENAI_API_KEY: z.string().optional(),
+  // Text model for all AI features; default lives in utils/openaiModel.ts.
+  OPENAI_MODEL: z.string().optional(),
   // Stock-photo search for AI-generated campaign/event drafts (see utils/imageSearch.ts).
   // Optional: without it drafts simply carry no featureImageUrl and the mobile client
   // falls back to its local category photo map. A free Demo app at
